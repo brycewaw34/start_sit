@@ -1,0 +1,571 @@
+{
+ "season": 2026,
+ "week": 12,
+ "grade": {
+  "final": {
+   "pairs": 0.741,
+   "mae": 5.26,
+   "n": 250
+  },
+  "sleeper": {
+   "pairs": 0.7347,
+   "mae": 5.29,
+   "n": 245
+  },
+  "model": {
+   "pairs": 0.726,
+   "mae": 5.54,
+   "n": 250
+  },
+  "espn": {
+   "pairs": 0.7227,
+   "mae": 5.27,
+   "n": 71
+  }
+ },
+ "big_misses": [
+  {
+   "n": "Ja'Marr Chase",
+   "p": "WR",
+   "t": "CIN",
+   "final": 18.9,
+   "a": 2.5
+  },
+  {
+   "n": "Josh Allen",
+   "p": "QB",
+   "t": "BUF",
+   "final": 21.1,
+   "a": 5.54
+  },
+  {
+   "n": "Jayden Daniels",
+   "p": "QB",
+   "t": "WAS",
+   "final": 23.2,
+   "a": 8.1
+  },
+  {
+   "n": "Matthew Stafford",
+   "p": "QB",
+   "t": "LAR",
+   "final": 18.6,
+   "a": 4.6
+  },
+  {
+   "n": "Saquon Barkley",
+   "p": "RB",
+   "t": "PHI",
+   "final": 13.9,
+   "a": 0.7
+  },
+  {
+   "n": "Colston Loveland",
+   "p": "TE",
+   "t": "CHI",
+   "final": 12.7,
+   "a": -0.5
+  },
+  {
+   "n": "Bo Nix",
+   "p": "QB",
+   "t": "DEN",
+   "final": 16.4,
+   "a": 3.46
+  },
+  {
+   "n": "Patrick Mahomes",
+   "p": "QB",
+   "t": "KC",
+   "final": 20.0,
+   "a": 7.16
+  }
+ ],
+ "big_hits": [
+  {
+   "n": "DeVonta Smith",
+   "p": "WR",
+   "t": "PHI",
+   "final": 14.7,
+   "a": 47.0
+  },
+  {
+   "n": "Chuba Hubbard",
+   "p": "RB",
+   "t": "CAR",
+   "final": 15.3,
+   "a": 45.0
+  },
+  {
+   "n": "Rhamondre Stevenson",
+   "p": "RB",
+   "t": "NE",
+   "final": 14.0,
+   "a": 43.0
+  },
+  {
+   "n": "Jahmyr Gibbs",
+   "p": "RB",
+   "t": "DET",
+   "final": 26.8,
+   "a": 52.2
+  },
+  {
+   "n": "Joe Milton",
+   "p": "QB",
+   "t": "PHI",
+   "final": 14.7,
+   "a": 38.74
+  },
+  {
+   "n": "Jalen Coker",
+   "p": "WR",
+   "t": "CAR",
+   "final": 10.6,
+   "a": 29.2
+  },
+  {
+   "n": "Jonathan Taylor",
+   "p": "RB",
+   "t": "IND",
+   "final": 15.4,
+   "a": 33.9
+  },
+  {
+   "n": "Blake Corum",
+   "p": "RB",
+   "t": "LAR",
+   "final": 11.7,
+   "a": 29.5
+  }
+ ],
+ "projected_but_dnp": [
+  {
+   "n": "Tee Higgins",
+   "p": "WR",
+   "t": "CIN",
+   "final": 15.9
+  },
+  {
+   "n": "Denzel Boston",
+   "p": "WR",
+   "t": "CLE",
+   "final": 8.8
+  },
+  {
+   "n": "Kendre Miller",
+   "p": "RB",
+   "t": "DAL",
+   "final": 8.5
+  },
+  {
+   "n": "Bhayshul Tuten",
+   "p": "RB",
+   "t": "JAX",
+   "final": 15.6
+  },
+  {
+   "n": "Parker Washington",
+   "p": "WR",
+   "t": "JAX",
+   "final": 17.6
+  },
+  {
+   "n": "Justin Herbert",
+   "p": "QB",
+   "t": "LAC",
+   "final": 16.1
+  },
+  {
+   "n": "Aaron Rodgers",
+   "p": "QB",
+   "t": "PIT",
+   "final": 14.7
+  },
+  {
+   "n": "Drew Lock",
+   "p": "QB",
+   "t": "SEA",
+   "final": 9.8
+  },
+  {
+   "n": "Brock Purdy",
+   "p": "QB",
+   "t": "SF",
+   "final": 19.1
+  },
+  {
+   "n": "Carson Beck",
+   "p": "QB",
+   "t": "ARI",
+   "final": 13.6
+  },
+  {
+   "n": "Josh Jacobs",
+   "p": "RB",
+   "t": "GB",
+   "final": 8.1
+  },
+  {
+   "n": "Brock Bowers",
+   "p": "TE",
+   "t": "LV",
+   "final": 10.5
+  },
+  {
+   "n": "Kyler Murray",
+   "p": "QB",
+   "t": "MIN",
+   "final": 9.0
+  },
+  {
+   "n": "Omar Cooper Jr.",
+   "p": "WR",
+   "t": "NYJ",
+   "final": 9.6
+  }
+ ],
+ "my_team": {
+  "points": 132.2,
+  "opp_points": 123.6,
+  "opp_name": "5",
+  "started": [
+   {
+    "id": "11560",
+    "n": "Caleb Williams",
+    "pos": "QB",
+    "act": 30.3,
+    "proj": 21.9
+   },
+   {
+    "id": "6813",
+    "n": "Jonathan Taylor",
+    "pos": "RB",
+    "act": 33.9,
+    "proj": 15.4
+   },
+   {
+    "id": "4866",
+    "n": "Saquon Barkley",
+    "pos": "RB",
+    "act": 0.7,
+    "proj": 13.9
+   },
+   {
+    "id": "8144",
+    "n": "Chris Olave",
+    "pos": "WR",
+    "act": 20.9,
+    "proj": 15.1
+   },
+   {
+    "id": "9500",
+    "n": "Josh Downs",
+    "pos": "WR",
+    "act": 2.3,
+    "proj": 6.1
+   },
+   {
+    "id": "13345",
+    "n": "Jonah Coleman",
+    "pos": "RB",
+    "act": 15.2,
+    "proj": 18.9
+   },
+   {
+    "id": "11635",
+    "n": "Ladd McConkey",
+    "pos": "WR",
+    "act": 5.8,
+    "proj": 10.5
+   },
+   {
+    "id": "12185",
+    "n": "Spencer Shrader",
+    "pos": "K",
+    "act": 16.1,
+    "proj": null
+   },
+   {
+    "id": "NYG",
+    "n": "NYG",
+    "pos": "DEF",
+    "act": 7.0,
+    "proj": null
+   }
+  ],
+  "tool_lineup": [
+   {
+    "slot": "QB",
+    "id": "11560",
+    "n": "Caleb Williams",
+    "proj": 21.9,
+    "act": 30.3
+   },
+   {
+    "slot": "RB",
+    "id": "13345",
+    "n": "Jonah Coleman",
+    "proj": 18.9,
+    "act": 15.2
+   },
+   {
+    "slot": "RB",
+    "id": "12490",
+    "n": "Bhayshul Tuten",
+    "proj": 15.6,
+    "act": 0.0
+   },
+   {
+    "slot": "WR",
+    "id": "8144",
+    "n": "Chris Olave",
+    "proj": 15.1,
+    "act": 20.9
+   },
+   {
+    "slot": "WR",
+    "id": "11635",
+    "n": "Ladd McConkey",
+    "proj": 10.5,
+    "act": 5.8
+   },
+   {
+    "slot": "FLEX",
+    "id": "6813",
+    "n": "Jonathan Taylor",
+    "proj": 15.4,
+    "act": 33.9
+   },
+   {
+    "slot": "REC_FLEX",
+    "id": "5872",
+    "n": "Deebo Samuel Sr.",
+    "proj": 8.2,
+    "act": 16.9
+   }
+  ],
+  "hindsight_lineup": [
+   {
+    "slot": "QB",
+    "id": "11560",
+    "n": "Caleb Williams",
+    "proj": 21.9,
+    "act": 30.3
+   },
+   {
+    "slot": "RB",
+    "id": "6813",
+    "n": "Jonathan Taylor",
+    "proj": 15.4,
+    "act": 33.9
+   },
+   {
+    "slot": "RB",
+    "id": "13345",
+    "n": "Jonah Coleman",
+    "proj": 18.9,
+    "act": 15.2
+   },
+   {
+    "slot": "WR",
+    "id": "8144",
+    "n": "Chris Olave",
+    "proj": 15.1,
+    "act": 20.9
+   },
+   {
+    "slot": "WR",
+    "id": "5872",
+    "n": "Deebo Samuel Sr.",
+    "proj": 8.2,
+    "act": 16.9
+   },
+   {
+    "slot": "FLEX",
+    "id": "11576",
+    "n": "Braelon Allen",
+    "proj": 9.7,
+    "act": 8.4
+   },
+   {
+    "slot": "REC_FLEX",
+    "id": "9502",
+    "n": "Tank Dell",
+    "proj": 7.2,
+    "act": 10.4
+   }
+  ],
+  "tool_points": 123.0,
+  "hindsight_points": 136.0,
+  "started_skill_points": 109.1,
+  "tool_vs_started": [
+   "12490",
+   "4866",
+   "5872",
+   "9500"
+  ]
+ },
+ "pickem": [
+  {
+   "home": "LAR",
+   "away": "GB",
+   "hs": 26.0,
+   "as": 13.0,
+   "state": "post",
+   "p_home": 0.588,
+   "fav": "home",
+   "winner": "home"
+  },
+  {
+   "home": "DET",
+   "away": "CHI",
+   "hs": 35.0,
+   "as": 39.0,
+   "state": "post",
+   "p_home": 0.447,
+   "fav": "away",
+   "winner": "away"
+  },
+  {
+   "home": "DAL",
+   "away": "PHI",
+   "hs": 38.0,
+   "as": 39.0,
+   "state": "post",
+   "p_home": 0.775,
+   "fav": "home",
+   "winner": "away"
+  },
+  {
+   "home": "BUF",
+   "away": "KC",
+   "hs": 13.0,
+   "as": 10.0,
+   "state": "post",
+   "p_home": 0.605,
+   "fav": "home",
+   "winner": "home"
+  },
+  {
+   "home": "PIT",
+   "away": "DEN",
+   "hs": 27.0,
+   "as": 5.0,
+   "state": "post",
+   "p_home": 0.345,
+   "fav": "away",
+   "winner": "home"
+  },
+  {
+   "home": "CIN",
+   "away": "NO",
+   "hs": 19.0,
+   "as": 9.0,
+   "state": "post",
+   "p_home": 0.801,
+   "fav": "home",
+   "winner": "home"
+  },
+  {
+   "home": "IND",
+   "away": "NYG",
+   "hs": 30.0,
+   "as": 34.0,
+   "state": "post",
+   "p_home": 0.345,
+   "fav": "away",
+   "winner": "away"
+  },
+  {
+   "home": "MIA",
+   "away": "NYJ",
+   "hs": 12.0,
+   "as": 23.0,
+   "state": "post",
+   "p_home": 0.282,
+   "fav": "away",
+   "winner": "away"
+  },
+  {
+   "home": "MIN",
+   "away": "ATL",
+   "hs": 28.0,
+   "as": 14.0,
+   "state": "post",
+   "p_home": 0.718,
+   "fav": "home",
+   "winner": "home"
+  },
+  {
+   "home": "JAX",
+   "away": "TEN",
+   "hs": 37.0,
+   "as": 20.0,
+   "state": "post",
+   "p_home": 0.885,
+   "fav": "home",
+   "winner": "home"
+  },
+  {
+   "home": "HOU",
+   "away": "BAL",
+   "hs": 26.0,
+   "as": 23.0,
+   "state": "post",
+   "p_home": 0.718,
+   "fav": "home",
+   "winner": "home"
+  },
+  {
+   "home": "LAC",
+   "away": "NE",
+   "hs": 10.0,
+   "as": 35.0,
+   "state": "post",
+   "p_home": 0.395,
+   "fav": "away",
+   "winner": "away"
+  },
+  {
+   "home": "ARI",
+   "away": "WAS",
+   "hs": 17.0,
+   "as": 27.0,
+   "state": "post",
+   "p_home": 0.297,
+   "fav": "away",
+   "winner": "away"
+  },
+  {
+   "home": "SF",
+   "away": "SEA",
+   "hs": 20.0,
+   "as": 17.0,
+   "state": "post",
+   "p_home": 0.447,
+   "fav": "away",
+   "winner": "home"
+  },
+  {
+   "home": "CLE",
+   "away": "LV",
+   "hs": 13.0,
+   "as": 16.0,
+   "state": "post",
+   "p_home": 0.718,
+   "fav": "home",
+   "winner": "away"
+  },
+  {
+   "home": "TB",
+   "away": "CAR",
+   "hs": 20.0,
+   "as": 38.0,
+   "state": "post",
+   "p_home": 0.622,
+   "fav": "home",
+   "winner": "away"
+  }
+ ]
+}
