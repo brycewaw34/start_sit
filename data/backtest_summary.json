@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T21:46:57Z",
+ "generated": "2026-12-02T22:01:33Z",
  "overall": {
   "sleeper": {
    "mae": 5.55,
@@ -145,7 +145,7 @@
    "blend50": {
     "mae": 5.52,
     "pairs": 0.6605,
-    "close": 0.542,
+    "close": 0.5421,
     "n": 1801,
     "n_pairs": 45659,
     "n_close": 17899
@@ -263,7 +263,7 @@
    "blend50": {
     "mae": 5.68,
     "pairs": 0.6923,
-    "close": 0.561,
+    "close": 0.5611,
     "n": 1229,
     "n_pairs": 29693,
     "n_close": 9808
@@ -370,16 +370,16 @@
    },
    "blend25": {
     "mae": 4.93,
-    "pairs": 0.6347,
-    "close": 0.5493,
+    "pairs": 0.6348,
+    "close": 0.5495,
     "n": 803,
     "n_pairs": 12487,
     "n_close": 6535
    },
    "blend50": {
     "mae": 4.9,
-    "pairs": 0.6322,
-    "close": 0.5469,
+    "pairs": 0.6321,
+    "close": 0.5467,
     "n": 803,
     "n_pairs": 12487,
     "n_close": 6535
