@@ -115,18 +115,22 @@ def to_row(rec, season, week):
         "fum_lost": g("fum_lost"), "two_pt": g("rec_2pt") + g("rush_2pt") + g("pass_2pt"),
         "snp": g("off_snp"), "tm_snp": g("tm_off_snp"),
         "pts_ppr": g("pts_ppr"), "pts_half": g("pts_half_ppr"), "pts_std": g("pts_std"),
-        **league_parts(s),
+        **league_parts(s, rec["_pos"]),
     }
 
 
 # ── YOUR LEAGUE ──────────────────────────────────────────────────────────────
 
-LEAGUE_SCORING = {}   # set by set_league_scoring(); empty = no league scoring
+LEAGUE_SCORINGS = {}  # scoring key ("lg" = main league, "dy" = dynasty, ...) -> that league's scoring settings
+LEAGUE_SCORING = {}   # the main league's settings (key "lg"); kept for older callers
 
 
-def set_league_scoring(scoring):
-    LEAGUE_SCORING.clear()
-    LEAGUE_SCORING.update({k: float(v) for k, v in (scoring or {}).items() if float(v or 0) != 0})
+def set_league_scoring(scoring, key="lg"):
+    s = {k: float(v) for k, v in (scoring or {}).items() if float(v or 0) != 0}
+    LEAGUE_SCORINGS[key] = s
+    if key == "lg":
+        LEAGUE_SCORING.clear()
+        LEAGUE_SCORING.update(s)
 
 
 def _group(key):
@@ -142,16 +146,27 @@ def _group(key):
     return None
 
 
-def league_parts(stats):
-    if not LEAGUE_SCORING:
-        return {}
-    parts = {"rec": 0.0, "rush": 0.0, "pass": 0.0}
-    for k, v in LEAGUE_SCORING.items():
-        grp = _group(k)
-        if grp and k in stats:
-            parts[grp] += v * num(stats.get(k))
-    return {"lg_rec": round(parts["rec"], 2), "lg_rush": round(parts["rush"], 2), "lg_pass": round(parts["pass"], 2),
-            "pts_lg": round(sum(parts.values()), 2)}
+# position-specific reception bonuses (TE premium etc.): Sleeper scores them off the player's receptions
+POS_REC_BONUS = {"bonus_rec_te": "TE", "bonus_rec_rb": "RB", "bonus_rec_wr": "WR", "bonus_rec_qb": "QB"}
+
+
+def _stat_value(stats, k, pos):
+    if k in POS_REC_BONUS:
+        return num(stats.get("rec")) if pos == POS_REC_BONUS[k] else 0.0
+    return num(stats.get(k))
+
+
+def league_parts(stats, pos=None):
+    out = {}
+    for key, scoring in LEAGUE_SCORINGS.items():
+        parts = {"rec": 0.0, "rush": 0.0, "pass": 0.0}
+        for k, v in scoring.items():
+            grp = _group(k)
+            if grp and (k in stats or k in POS_REC_BONUS):
+                parts[grp] += v * _stat_value(stats, k, pos)
+        out.update({f"{key}_rec": round(parts["rec"], 2), f"{key}_rush": round(parts["rush"], 2),
+                    f"{key}_pass": round(parts["pass"], 2), f"pts_{key}": round(sum(parts.values()), 2)})
+    return out
 
 
 def _p_over(mean, line, sd):
@@ -161,18 +176,24 @@ def _p_over(mean, line, sd):
     return 0.5 * (1 - erf((line - mean) / (sd * sqrt(2))))
 
 
-def league_projection(stats):
-    """Score a projected stat line with your league's rules, including expected yardage bonuses."""
-    pts = sum(v * num(stats.get(k)) for k, v in LEAGUE_SCORING.items() if _group(k) and k in stats and not k.startswith("bonus"))
+def league_projection(stats, key="lg", pos=None):
+    """Score a projected stat line with a league's rules, including expected yardage bonuses."""
+    sc = LEAGUE_SCORINGS.get(key) or {}
+    pts = sum(v * _stat_value(stats, k, pos) for k, v in sc.items()
+              if _group(k) and (k in stats or k in POS_REC_BONUS) and (not k.startswith("bonus") or k in POS_REC_BONUS))
     for kind in ("rec", "rush"):
         mu = num(stats.get(f"{kind}_yd"))
         sd = max(15.0, 0.6 * mu)
-        pts += LEAGUE_SCORING.get(f"bonus_{kind}_yd_100", 0) * _p_over(mu, 100, sd)
-        pts += LEAGUE_SCORING.get(f"bonus_{kind}_yd_200", 0) * _p_over(mu, 200, sd)
+        pts += sc.get(f"bonus_{kind}_yd_100", 0) * _p_over(mu, 100, sd)
+        pts += sc.get(f"bonus_{kind}_yd_200", 0) * _p_over(mu, 200, sd)
     mu = num(stats.get("pass_yd"))
-    pts += LEAGUE_SCORING.get("bonus_pass_yd_300", 0) * _p_over(mu, 300, 65)
-    pts += LEAGUE_SCORING.get("bonus_pass_yd_400", 0) * _p_over(mu, 400, 65)
+    pts += sc.get("bonus_pass_yd_300", 0) * _p_over(mu, 300, 65)
+    pts += sc.get("bonus_pass_yd_400", 0) * _p_over(mu, 400, 65)
     return round(pts, 2)
+
+
+def league_projections(stats, pos=None):
+    return {key: league_projection(stats, key, pos) for key in LEAGUE_SCORINGS}
 
 
 def fetch_league(league_id):
@@ -185,7 +206,9 @@ def fetch_league(league_id):
         name = ((u.get("metadata") or {}).get("team_name") or "").strip() or u.get("display_name") or f"Team {r['roster_id']}"
         teams.append({"rid": r["roster_id"], "owner": u.get("display_name") or "", "name": name,
                       "players": [str(p) for p in (r.get("players") or [])],
-                      "starters": [str(p) for p in (r.get("starters") or [])]})
+                      "starters": [str(p) for p in (r.get("starters") or [])],
+                      "taxi": [str(p) for p in (r.get("taxi") or [])],
+                      "reserve": [str(p) for p in (r.get("reserve") or [])]})
     return {"id": str(league_id), "name": lg.get("name"), "scoring": lg.get("scoring_settings") or {},
             "positions": lg.get("roster_positions") or [], "teams": teams}
 
@@ -203,8 +226,7 @@ def sleeper_projections(season, week):
             continue
         out[str(r["player_id"])] = {"ppr": num(s.get("pts_ppr")), "half": num(s.get("pts_half_ppr")),
                                     "std": num(s.get("pts_std"))}
-        if LEAGUE_SCORING:
-            out[str(r["player_id"])]["lg"] = league_projection(s)
+        out[str(r["player_id"])].update(league_projections(s, r.get("_pos")))
     return out
 
 
@@ -214,8 +236,9 @@ def cached_season(season, last_week=18):
     if path.exists():
         cached = json.loads(path.read_text())
         ok = len(cached.get("weeks", [])) >= last_week
-        if ok and LEAGUE_SCORING and cached.get("league_scoring") != dict(LEAGUE_SCORING):
-            ok = False  # league scoring changed or missing: refetch once
+        have = cached.get("league_scorings") or ({"lg": cached["league_scoring"]} if cached.get("league_scoring") else {})
+        if ok and any(have.get(k) != v for k, v in LEAGUE_SCORINGS.items()):
+            ok = False  # a league's scoring changed or is missing: refetch once
         if ok:
             return cached["rows"]
     rows = []
@@ -224,7 +247,7 @@ def cached_season(season, last_week=18):
     if len(rows) > 3000:  # only cache a real season
         CACHE.mkdir(exist_ok=True)
         path.write_text(json.dumps({"season": season, "weeks": list(range(1, last_week + 1)),
-                                    "league_scoring": dict(LEAGUE_SCORING) or None,
+                                    "league_scorings": {k: dict(v) for k, v in LEAGUE_SCORINGS.items()} or None,
                                     "rows": rows}, separators=(",", ":")))
     return rows
 
@@ -378,8 +401,7 @@ def espn_projections(season, week, db):
                        + 2 * (s.get("pass_2pt", 0) + s.get("rush_2pt", 0) + s.get("rec_2pt", 0)))
                 rec = s.get("rec", 0)
                 proj = {"ppr": round(std + rec, 2), "half": round(std + rec / 2, 2), "std": round(std, 2)}
-                if LEAGUE_SCORING:
-                    proj["lg"] = league_projection(s)
+                proj.update(league_projections(s, (db.get(pid) or {}).get("position")))
                 if proj["ppr"] > 0:
                     out[pid] = proj
     return out
