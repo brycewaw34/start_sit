@@ -317,6 +317,14 @@ def main():
         week = int(state.get("week"))
     completed = list(range(1, week))
     print(f"  Season {season}, Week {week}")
+    for lg in leagues:  # use this week's lineups as set in Sleeper
+        try:
+            ms = ds.matchup_starters(lg["id"], week)
+            for tm in lg["teams"]:
+                if ms.get(tm["rid"]):
+                    tm["starters"] = ms[tm["rid"]]
+        except Exception as e:  # noqa: BLE001
+            print(f"  WARNING: week {week} lineups unavailable for {lg['name']} ({e}); using roster lineups")
 
     print("Step 2: players")
     db = ds.fetch_json(ds.SLEEPER_PLAYERS)

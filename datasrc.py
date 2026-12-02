@@ -213,6 +213,16 @@ def fetch_league(league_id):
             "positions": lg.get("roster_positions") or [], "teams": teams}
 
 
+def matchup_starters(league_id, week):
+    """The lineup each team has set for this week (roster_id -> starters). Sleeper keeps the live weekly
+    lineup on the matchup; the roster's own starters list can lag behind changes."""
+    out = {}
+    for m in fetch_json(f"https://api.sleeper.app/v1/league/{league_id}/matchups/{week}") or []:
+        if m.get("starters"):
+            out[m["roster_id"]] = [str(p) for p in m["starters"]]
+    return out
+
+
 def sleeper_rows(season, week):
     return [to_row(r, season, week) for r in sleeper_records(season, week, "stats")
             if played(r.get("stats") or {}) and r.get("team")]
