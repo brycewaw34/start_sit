@@ -1,0 +1,19 @@
+League lg: G-unit regular (10 teams)
+League dy: G-Unit Dynasty (12 teams)
+Step 1: current week
+  Season 2026, Week 13
+Step 2: players
+Step 3: stats
+  4715 player-games this season, 7033 last season
+Step 4: lines, scores, injuries
+  weather added; windy (15+ mph): CHI, JAX
+  14 games, byes: BAL, IND, LV, NYJ
+Step 5: projections
+  rest-of-season projections: weeks 14-17
+  model weight 0.25, ESPN weight 0.333, Sleeper projections for 372, ESPN for 74
+Step 6: Next Gen Stats
+  173 players matched
+  live log: 239 pre-kickoff projections saved for week 13
+  641 players listed, 427 with projections
+  pick'em: 14 games, 12 past weeks
+Done. Wrote diamond_scout_startsit.html for Week 13.
