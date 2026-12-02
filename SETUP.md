@@ -51,6 +51,8 @@ Either tell Claude "the repo is created" and it will push the files for you, or 
 ## Your league
 - `config.json` holds your Sleeper league ID and which team is yours (`my_team_owner`). Change it there.
 - **My League** scoring (default) uses your league's exact rules: 6-pt passing TDs, -1 INT, yardage bonuses.
+- **Two leagues.** `config.json` also holds `dynasty_league_id`. A League switch at the top of the start/sit page flips between G-unit (Redraft) and G-Unit Dynasty. Each has its own scoring (scoring key `lg` vs `dy`), rosters, team dropdown, MINE/FA tags and lineup slots (superflex and TE slots are filled when the league has them). Taxi squad and IR players stay out of the best lineup and get their own sections. Position reception bonuses (TE premium) are counted if a league turns them on. `#dynasty` or `#redraft` at the end of the URL opens that league; otherwise the page remembers your last pick.
+- The model report and weekly review grade the redraft league (`lg`) only.
   Projections are scored by those rules, including the expected chance of hitting a yardage bonus.
 - **Best lineup** fills your QB/RB/WR/FLEX/W-T slots with the highest projections and lists the changes
   vs the lineup currently set in Sleeper. The team dropdown shows any team in the league.

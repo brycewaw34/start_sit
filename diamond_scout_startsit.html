@@ -171,6 +171,10 @@ a{color:var(--gold);text-decoration:none}
 </div>
 
 <div class="app">
+  <div class="top-row" id="lg-row" style="display:none">
+    <span class="sc-lbl">League</span>
+    <span id="lg-pills"></span>
+  </div>
   <div class="top-row">
     <span class="sc-lbl">Scoring</span>
     <button class="sc-pill" data-sc="lg" id="lg-pill" style="display:none">My League</button>
@@ -880,12 +884,34 @@ const OUT_STATUSES=['Out','IR','PUP','Sus','NA','DNR','COV','Doubtful'];
 const SIGMA=9.75;   // spread of start/sit outcomes, calibrated in the backtest
 // 20th/80th percentile outcome vs projection, fit on 2025 results (about 60% of games land in between)
 const RANGE={QB:{f:[0.772,-4.26],c:[0.744,9.36]},RB:{f:[0.616,-1.53],c:[1.356,1.73]},WR:{f:[0.671,-2.94],c:[1.355,1.3]},TE:{f:[0.687,-2.3],c:[1.446,1.36]}};
-const L_=typeof LEAGUE!=='undefined'&&LEAGUE?LEAGUE:null;
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let scoring=L_?'lg':'ppr';
-const OWNER={};  // player id -> league team index
-if(L_) L_.teams.forEach((t,i)=>t.players.forEach(pid=>OWNER[pid]=i));
-let myTeam=L_?(()=>{const s=store.get('ds-team');const i=L_.teams.findIndex(t=>String(t.rid)===s);return i>=0?i:Math.max(0,L_.teams.findIndex(t=>t.owner===L_.me));})():-1;
+// Leagues: "lg" = G-unit redraft, "dy" = dynasty. Older pages only have LEAGUE (the redraft league).
+const LGS=(typeof LEAGUES!=='undefined'&&Array.isArray(LEAGUES)&&LEAGUES.length)?LEAGUES
+  :((typeof LEAGUE!=='undefined'&&LEAGUE)?[Object.assign({key:'lg',label:'Redraft'},LEAGUE)]:[]);
+const HASH={redraft:'lg',dynasty:'dy'};
+let L_=null, OWNER={}, myTeam=-1;   // active league, player id -> team index in it, my team index
+let scoring=null;   // set by setLeague (null = not picked yet)
+const isLeagueSc=s=>LGS.some(l=>l.key===s);
+const hasScoring=k=>PLAYERS.some(p=>p.pj&&p.pj[k]!=null);
+const teamStoreKey=()=>L_.key==='lg'?'ds-team':'ds-team-'+L_.key;
+function setLeague(i){
+  L_=LGS[i]||null; OWNER={}; myTeam=-1;
+  if(!L_) return;
+  L_.teams.forEach((t,j)=>t.players.forEach(pid=>OWNER[pid]=j));
+  const s=store.get(teamStoreKey()); const j=L_.teams.findIndex(t=>String(t.rid)===s);
+  myTeam=j>=0?j:Math.max(0,L_.teams.findIndex(t=>t.owner===L_.me));
+  // keep PPR/Half/Std if picked; otherwise follow the league's own scoring
+  if(scoring==null||isLeagueSc(scoring)) scoring=hasScoring(L_.key)?L_.key:'ppr';
+}
+function startLeague(){
+  if(!LGS.length) return 0;
+  const h=HASH[(location.hash||'').slice(1).toLowerCase()];
+  let i=LGS.findIndex(l=>l.key===h);
+  if(i<0) i=LGS.findIndex(l=>l.key===store.get('ds-league'));
+  return i<0?0:i;
+}
+setLeague(startLeague());
+if(scoring==null) scoring='ppr';
 const sel=[null,null], results=[[],[]], hi=[0,0];
 
 const $=id=>document.getElementById(id);
@@ -949,7 +975,7 @@ function renderHeader(){
   const w=META.modelWeight??0.25, acc=META.accuracy;
   const we=META.espnWeight||0;
   $('model-note').innerHTML=(we?`Projection = ${Math.round((1-w)*(1-we)*100)}% Sleeper + ${Math.round(w*(1-we)*100)}% Diamond Scout model + ${Math.round(we*100)}% ESPN`:`Projection = ${Math.round((1-w)*100)}% Sleeper + ${Math.round(w*100)}% Diamond Scout model`)+
-    (L_?` · My League = ${esc(L_.name)} scoring`:'')+
+    (L_?` · My League = ${esc(L_.name)} scoring${hasScoring(L_.key)?'':' (not built yet, showing PPR)'}`:'')+
     (acc?` · called ${pctS(acc.final)} of start/sit pairs right in testing (Sleeper alone ${pctS(acc.sleeper)})`:'')+
     ` · <a href="backtest.html">model report ↗</a>`;
 }
@@ -1102,9 +1128,9 @@ function advText(p){
 }
 
 // ── scoring toggle ──────────────────────────────────────────────────────────
-document.querySelectorAll('.sc-pill').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('.sc-pill[data-sc]').forEach(b=>b.addEventListener('click',()=>{
   scoring=b.dataset.sc;
-  document.querySelectorAll('.sc-pill').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.sc-pill[data-sc]').forEach(x=>x.classList.toggle('on',x===b));
   $('sc-badge').textContent=scoringLabel();
   [1,2].forEach(fillCard);
   renderLineup();
@@ -1226,12 +1252,12 @@ function writeUp(a,b,w,l,pw,pl,prob,forced){
 }
 
 // ── my team: best lineup ───────────────────────────────────────────────────
-function scoringLabel(){return scoring==='lg'?'MY LEAGUE':scoring==='ppr'?'PPR':scoring==='half'?'HALF PPR':'STD';}
+function scoringLabel(){return isLeagueSc(scoring)?(LGS.find(l=>l.key===scoring).label||'My League').toUpperCase():scoring==='ppr'?'PPR':scoring==='half'?'HALF PPR':'STD';}
 const SLOT_ELIG={QB:['QB'],RB:['RB'],WR:['WR'],TE:['TE'],FLEX:['RB','WR','TE'],REC_FLEX:['WR','TE'],WRRB_FLEX:['RB','WR'],SUPER_FLEX:['QB','RB','WR','TE']};
 const SLOT_LBL={FLEX:'FLEX',REC_FLEX:'W/T',WRRB_FLEX:'W/R',SUPER_FLEX:'SF'};
 const BYID={}; PLAYERS.forEach(p=>BYID[p.id]=p);
-function bestLineup(ids){
-  const pool=ids.map(id=>BYID[id]).filter(Boolean);
+function bestLineup(ids,skip){
+  const pool=ids.filter(id=>!skip||!skip.has(id)).map(id=>BYID[id]).filter(Boolean);
   const slots=(L_.positions||[]).filter(s=>SLOT_ELIG[s]);
   // fill the most restrictive slots first; with nested flex slots this greedy fill is optimal
   const order=[...slots.keys()].sort((a,b)=>SLOT_ELIG[slots[a]].length-SLOT_ELIG[slots[b]].length);
@@ -1252,16 +1278,22 @@ let nextCard=1;
 function renderLineup(){
   if(!L_||myTeam<0) return;
   const team=L_.teams[myTeam];
-  const {slots,filled,bench}=bestLineup(team.players);
+  // taxi squad and IR players can't be started, so they stay out of the best lineup
+  const taxi=team.taxi||[], ir=team.reserve||[], parked=new Set([...taxi,...ir]);
+  const {slots,filled,bench}=bestLineup(team.players,parked);
   const total=filled.reduce((s,p)=>s+(proj(p)||0),0);
+  const sec=(lbl,ids,tag)=>{const ps=ids.map(id=>BYID[id]).filter(Boolean).sort((a,b)=>(proj(b)??-1)-(proj(a)??-1));
+    return ps.length?`<div class="lu-sec">${lbl}</div>`+ps.map(p=>luRow(tag,p)).join(''):'';};
   $('lu-body').innerHTML=slots.map((s,i)=>luRow(SLOT_LBL[s]||s,filled[i])).join('')+
-    `<div class="lu-sec">Bench</div>`+bench.map(p=>luRow('BN',p)).join('');
+    `<div class="lu-sec">Bench</div>`+bench.map(p=>luRow('BN',p)).join('')+
+    sec('Taxi squad (can\'t start)',taxi,'TX')+sec('IR (can\'t start)',ir,'IR');
   // compare with the lineup currently set in Sleeper
   const best=new Set(filled.filter(Boolean).map(p=>p.id));
   const cur=new Set(team.starters.filter(id=>BYID[id]));
   const ins=[...best].filter(id=>!cur.has(id)).map(id=>BYID[id]).sort((a,b)=>proj(b)-proj(a));
   const outs=[...cur].filter(id=>!best.has(id)).map(id=>BYID[id]).sort((a,b)=>proj(a)-proj(b));
-  let sw=`Projected starters: <strong style="color:var(--gold)">${f1(total)}</strong> pts · K and DEF not projected.`;
+  const kd=(L_.positions||[]).some(s=>s==='K'||s==='DEF');
+  let sw=`Projected starters: <strong style="color:var(--gold)">${f1(total)}</strong> pts${kd?' · K and DEF not projected.':'.'}`;
   if(!team.starters.length) sw+=' No lineup set in Sleeper yet.';
   else if(!ins.length) sw+=' <span class="good">Your Sleeper lineup already matches the best lineup.</span>';
   else{
@@ -1277,19 +1309,42 @@ function renderLineup(){
     $('compare').scrollIntoView({behavior:'smooth',block:'start'});
   }));
 }
+function showLeague(){
+  // pills, badge, team list and lineup for the active league
+  const pill=$('lg-pill'); pill.dataset.sc=L_.key; pill.style.display=hasScoring(L_.key)?'':'none';
+  document.querySelectorAll('.sc-pill[data-sc]').forEach(x=>x.classList.toggle('on',x.dataset.sc===scoring));
+  document.querySelectorAll('.lg-pill').forEach(x=>x.classList.toggle('on',x.dataset.key===L_.key));
+  $('sc-badge').textContent=scoringLabel();
+  $('team-sel').innerHTML=L_.teams.map((t,i)=>`<option value="${i}"${i===myTeam?' selected':''}>${esc(t.name)}${t.owner&&t.owner!==t.name?` (${esc(t.owner)})`:''}</option>`).join('');
+  renderHeader();
+  renderLineup();
+  [1,2].forEach(fillCard);
+  if($('results').classList.contains('show')) analyze();
+}
 function initLeague(){
   if(!L_) return;
-  $('lg-pill').style.display='';
-  document.querySelectorAll('.sc-pill').forEach(x=>x.classList.toggle('on',x.dataset.sc===scoring));
-  $('sc-badge').textContent=scoringLabel();
   $('lineup').style.display='';
-  $('team-sel').innerHTML=L_.teams.map((t,i)=>`<option value="${i}"${i===myTeam?' selected':''}>${esc(t.name)}${t.owner&&t.owner!==t.name?` (${esc(t.owner)})`:''}</option>`).join('');
-  $('team-sel').addEventListener('change',e=>{myTeam=+e.target.value;store.set('ds-team',String(L_.teams[myTeam].rid));renderLineup();[1,2].forEach(fillCard);});
+  if(LGS.length>1){
+    $('lg-row').style.display='';
+    $('lg-pills').innerHTML=LGS.map(l=>`<button class="sc-pill lg-pill" data-key="${esc(l.key)}" title="${esc(l.name)}">${esc(l.name)} <span class="dim">(${esc(l.label)})</span></button>`).join(' ');
+    document.querySelectorAll('.lg-pill').forEach(b=>b.addEventListener('click',()=>{
+      const i=LGS.findIndex(l=>l.key===b.dataset.key); if(i<0||LGS[i]===L_) return;
+      setLeague(i); store.set('ds-league',L_.key);
+      const tag=Object.keys(HASH).find(k=>HASH[k]===L_.key);
+      try{history.replaceState(null,'',tag?'#'+tag:location.pathname);}catch(e){}
+      showLeague();
+    }));
+  }
+  $('team-sel').addEventListener('change',e=>{myTeam=+e.target.value;store.set(teamStoreKey(),String(L_.teams[myTeam].rid));renderLineup();[1,2].forEach(fillCard);});
   const setHidden=hd=>{$('lu-content').style.display=hd?'none':'';$('lu-toggle').textContent=hd?'show':'hide';store.set('ds-lu-hidden',hd?'1':'0');};
   setHidden(store.get('ds-lu-hidden')==='1');
   $('lu-toggle').addEventListener('click',()=>setHidden($('lu-content').style.display!=='none'));
-  renderLineup();
+  showLeague();
 }
+window.addEventListener('hashchange',()=>{
+  const i=LGS.findIndex(l=>l.key===HASH[(location.hash||'').slice(1).toLowerCase()]);
+  if(i>=0&&LGS[i]!==L_){setLeague(i);store.set('ds-league',L_.key);showLeague();}
+});
 
 renderHeader();
 initLeague();

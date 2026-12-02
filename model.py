@@ -64,8 +64,8 @@ OUT_STATUSES = {"out", "ir", "pup", "sus", "na", "dnr", "cov", "doubtful"}
 
 
 def comp_points(r, sc):
-    if sc == "lg":  # your league's exact scoring, precomputed per stat group in datasrc.to_row
-        return r.get("lg_rec", 0.0), r.get("lg_rush", 0.0), r.get("lg_pass", 0.0)
+    if sc not in REC_VALUE:  # a league's exact scoring ("lg", "dy"), precomputed per stat group in datasrc.to_row
+        return r.get(sc + "_rec", 0.0), r.get(sc + "_rush", 0.0), r.get(sc + "_pass", 0.0)
     rec = r["rec"] * REC_VALUE[sc] + r["rec_yd"] / 10 + 6 * r["rec_td"]
     rush = r["rush_yd"] / 10 + 6 * r["rush_td"] - 2 * r["fum_lost"] + 2 * r.get("two_pt", 0)
     pas = r["pass_yd"] / 25 + 4 * r["pass_td"] - 2 * r["pass_int"]
@@ -104,25 +104,25 @@ def _lstsq(X, y):
     return _solve(A, b)
 
 
-def fit_league_coef(rows):
-    """Expected-points coefficients for your league's scoring, fit on the rows given."""
-    have = [r for r in rows if "lg_rec" in r]
+def fit_league_coef(rows, key="lg"):
+    """Expected-points coefficients for a league's scoring, fit on the rows given."""
+    have = [r for r in rows if key + "_rec" in r]
     if len(have) < 500:
-        COEF["lg"] = COEF["ppr"]
+        COEF[key] = COEF["ppr"]
         return
     out = {}
     for pos in ("WR", "TE", "RB", "QB"):
         rec_src = [r for r in have if r["pos"] == (pos if pos != "QB" else "WR") and r["tgt"] > 0]
         rush_src = [r for r in have if (r["pos"] == pos if pos in ("RB", "QB") else r["pos"] in ("WR", "TE")) and r["car"] > 0]
-        rec = _lstsq([[r["tgt"], r["air"], r["rz_tgt"]] for r in rec_src], [r["lg_rec"] for r in rec_src]) if len(rec_src) > 50 else None
-        rush = _lstsq([[r["car"], r["rz_car"]] for r in rush_src], [r["lg_rush"] for r in rush_src]) if len(rush_src) > 50 else None
+        rec = _lstsq([[r["tgt"], r["air"], r["rz_tgt"]] for r in rec_src], [r[key + "_rec"] for r in rec_src]) if len(rec_src) > 50 else None
+        rush = _lstsq([[r["car"], r["rz_car"]] for r in rush_src], [r[key + "_rush"] for r in rush_src]) if len(rush_src) > 50 else None
         pas = [0.0, 0.0]
         if pos == "QB":
             ps = [r for r in have if r["pos"] == "QB" and r["patt"] > 0]
-            pas = _lstsq([[r["patt"], r["rz_patt"]] for r in ps], [r["lg_pass"] for r in ps]) if len(ps) > 50 else None
+            pas = _lstsq([[r["patt"], r["rz_patt"]] for r in ps], [r[key + "_pass"] for r in ps]) if len(ps) > 50 else None
         base = COEF["ppr"][pos]
         out[pos] = {"rec": rec or base["rec"], "rush": rush or base["rush"], "pass": pas or base["pass"]}
-    COEF["lg"] = out
+    COEF[key] = out
 
 
 def _wavg(pairs):
@@ -133,14 +133,16 @@ def _wavg(pairs):
 class Projector:
     def __init__(self, rows, season, week, params=None, prior_rows=None, league=False):
         """rows: this season's player-games before `week`. prior_rows: last season.
-        league=True adds an 'lg' scoring computed from your league's settings."""
+        league=True adds an 'lg' scoring computed from your league's settings; a list of keys
+        (e.g. ["lg", "dy"]) adds one scoring per league."""
         self.p = dict(PARAMS, **(params or {}))
-        self.scorings = SCORINGS + (("lg",) if league else ())
+        self.leagues = tuple(league) if isinstance(league, (list, tuple)) else (("lg",) if league else ())
+        self.scorings = SCORINGS + self.leagues
         self.season, self.week = season, week
         self.rows = [r for r in rows if r["season"] == season and r["week"] < week]
         self.prior = prior_rows or []
-        if league:
-            fit_league_coef(self.rows + self.prior)
+        for key in self.leagues:
+            fit_league_coef(self.rows + self.prior, key)
         self._index()
 
     # ── precompute team and player tables ────────────────────────────────────
