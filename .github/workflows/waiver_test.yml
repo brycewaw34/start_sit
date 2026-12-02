@@ -1,0 +1,35 @@
+name: Waiver test run (temp)
+
+on:
+  push:
+    branches: [waiver-test]
+permissions:
+  contents: write
+
+concurrency:
+  group: waiver-test
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull latest Sleeper stats and Vegas lines
+        run: python update_stats.py 2>&1 | tee run.log; exit ${PIPESTATUS[0]}
+
+      - name: Save changes
+        if: always()
+        run: |
+          git config user.name "diamond-scout-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add diamond_scout_startsit.html picks.html data/ && git add -f run.log
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Auto-update data $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git push origin HEAD:waiver-test && break; sleep 5; done

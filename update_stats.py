@@ -392,6 +392,18 @@ def main():
     except Exception as e:  # noqa: BLE001
         print(f"  WARNING: ESPN projections unavailable ({e})")
         espn_proj = {}
+    # rest-of-season: Sleeper's projections for each week left through the fantasy playoffs (for add/drop)
+    last_wk = max([lg.get("last_week") or 17 for lg in leagues] or [17])
+    ros_weeks, ros_proj = [], {}
+    if leagues:
+        for w in range(week + 1, last_wk + 1):
+            try:
+                ros_proj[w] = ds.sleeper_projections(season, w)
+                ros_weeks.append(w)
+            except Exception as e:  # noqa: BLE001
+                print(f"  WARNING: week {w} projections unavailable ({e}); rest-of-season stops at week {w - 1}")
+                break
+        print(f"  rest-of-season projections: weeks {ros_weeks[0] if ros_weeks else '-'}-{ros_weeks[-1] if ros_weeks else '-'}")
     w_model, w_espn = model_weight(), espn_weight()
     print(f"  model weight {w_model}, ESPN weight {w_espn}, Sleeper projections for {len(sleeper_proj)}, ESPN for {len(espn_proj)}")
 
@@ -460,6 +472,14 @@ def main():
                     e["tr"] = pr["trend"]
                 if pr.get("boost"):
                     e["bo"] = [[name(src), v] for src, v in pr["boost"]]
+        if ros_weeks:
+            ros = {k: [round((ros_proj[w].get(pid) or {}).get(k, 0), 1) for w in ros_weeks] for k in ds.LEAGUE_SCORINGS}
+            if any(v for vals in ros.values() for v in vals):
+                e["ros"] = ros
+        if p.get("age"):
+            e["age"] = p["age"]
+        if p.get("years_exp") is not None:
+            e["yx"] = p["years_exp"]
         lk = P.luck(pid)
         if lk:
             e["xp"] = {sc: lk["x_" + sc] for sc in scorings}
@@ -491,10 +511,11 @@ def main():
         "statsNote": f"Last {LAST_N} games played ({week_range(stat_weeks)})" if stat_weeks else "No games played yet",
         "defNote": f"Fantasy pts allowed per game, {week_range(def_weeks)}" if def_weeks else "",
         "linesSource": source, "modelWeight": w_model, "espnWeight": w_espn, "accuracy": acc,
-        "hasEspn": bool(espn_proj),
+        "hasEspn": bool(espn_proj), "rosWeeks": ros_weeks,
     }
     leagues_out = [{"key": lg["key"], "label": lg["label"], "id": lg["id"], "name": lg["name"],
-                    "positions": lg["positions"], "teams": lg["teams"], "me": cfg.get("my_team_owner", "")}
+                    "positions": lg["positions"], "teams": lg["teams"], "me": cfg.get("my_team_owner", ""),
+                    "playoff_start": lg.get("playoff_start"), "last_week": lg.get("last_week")}
                    for lg in leagues]
     league_out = next((lg for lg in leagues_out if lg["key"] == "lg"), None)
     block = "\n".join([
