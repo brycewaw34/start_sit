@@ -18,6 +18,7 @@ import urllib.request
 from pathlib import Path
 
 POSITIONS = ["QB", "RB", "WR", "TE"]
+KDEF = ["K", "DEF"]
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / "data"
 
@@ -83,10 +84,10 @@ def num(v):
 
 # ── SLEEPER ──────────────────────────────────────────────────────────────────
 
-def sleeper_records(season, week, kind="stats"):
-    """All QB/RB/WR/TE records for one week. kind = 'stats' or 'projections'."""
+def sleeper_records(season, week, kind="stats", positions=None):
+    """All QB/RB/WR/TE records (or the positions given) for one week. kind = 'stats' or 'projections'."""
     out = []
-    for pos in POSITIONS:
+    for pos in positions or POSITIONS:
         data = fetch_json(SLEEPER_WEEK.format(kind=kind, season=season, week=week, pos=pos))
         for rec in data or []:
             if rec.get("player_id"):
@@ -189,6 +190,37 @@ def league_projection(stats, key="lg", pos=None):
     mu = num(stats.get("pass_yd"))
     pts += sc.get("bonus_pass_yd_300", 0) * _p_over(mu, 300, 65)
     pts += sc.get("bonus_pass_yd_400", 0) * _p_over(mu, 400, 65)
+    return round(pts, 2)
+
+
+# ── KICKERS AND DEFENSES ─────────────────────────────────────────────────────
+# Scored with each league's own K/DEF rules. For a projected defense, Sleeper marks a single points-allowed tier;
+# here every tier is weighted by its chance, from the expected points allowed (Vegas implied score for the
+# opponent when there is one) with a spread of 9.5 pts, about how much one NFL team's score varies around its implied total.
+PA_TIERS = [("pts_allow_0", -99, 0.5), ("pts_allow_1_6", 0.5, 6.5), ("pts_allow_7_13", 6.5, 13.5),
+            ("pts_allow_14_20", 13.5, 20.5), ("pts_allow_21_27", 20.5, 27.5), ("pts_allow_28_34", 27.5, 34.5),
+            ("pts_allow_35p", 34.5, 999)]
+PA_SD = 9.5
+
+
+def _phi(x):
+    from math import erf, sqrt
+    return 0.5 * (1 + erf(x / sqrt(2)))
+
+
+def pa_tier_points(mean, sc):
+    """Expected points-allowed tier score for a defense expected to allow `mean` points."""
+    return sum(sc.get(k, 0) * (_phi((hi - mean) / PA_SD) - _phi((lo - mean) / PA_SD)) for k, lo, hi in PA_TIERS)
+
+
+def kdef_points(stats, key="lg", projected=False, pa_mean=None):
+    """K or DEF points under a league's rules. Actual stat lines carry the points-allowed tier as a flag;
+    projected ones get the weighted tiers above."""
+    sc = LEAGUE_SCORINGS.get(key) or {}
+    pts = sum(v * num(stats.get(k)) for k, v in sc.items()
+              if k in stats and _group(k) is None and not (projected and k.startswith("pts_allow")))
+    if projected and ("pts_allow" in stats or pa_mean is not None):
+        pts += pa_tier_points(pa_mean if pa_mean is not None else num(stats.get("pts_allow")), sc)
     return round(pts, 2)
 
 
