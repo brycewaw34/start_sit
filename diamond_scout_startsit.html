@@ -1350,8 +1350,8 @@ function weekVals(p,key,nW){
   const fut=(p.ros?.[key]||p.ros?.lg||[]).slice(0,nW-1);
   const out=[now,...fut]; while(out.length<nW) out.push(0); return out;
 }
-function lineupPts(list,slots,wi,V){
-  const used=new Set(); let tot=0;
+function lineupPts(list,slots,wi,V,out){
+  const used=new Set(out?[out]:[]); let tot=0;
   const order=[...slots.keys()].sort((a,b)=>SLOT_ELIG[slots[a]].length-SLOT_ELIG[slots[b]].length);
   for(const i of order){
     let best=null,bv=-1;
@@ -1359,6 +1359,16 @@ function lineupPts(list,slots,wi,V){
     if(best){used.add(best.id); tot+=bv;}
   }
   return tot;
+}
+function bestLineupIds(list,slots,wi,V){
+  const used=new Set();
+  const order=[...slots.keys()].sort((a,b)=>SLOT_ELIG[slots[a]].length-SLOT_ELIG[slots[b]].length);
+  for(const i of order){
+    let best=null,bv=-1;
+    for(const p of list){ if(used.has(p.id)||!SLOT_ELIG[slots[i]].includes(p.p)) continue; const v=V[p.id][wi]; if(v>bv){bv=v;best=p;} }
+    if(best&&bv>0) used.add(best.id);
+  }
+  return [...used];
 }
 function renderWaiver(){
   const box=$('waiver');
@@ -1377,23 +1387,28 @@ function renderWaiver(){
   fas.forEach(val);
   const pool=fas.filter(p=>tot(p)>0).sort((a,b)=>tot(b)-tot(a)).slice(0,40);
   // dynasty: young players carry value beyond this season, so they're never suggested as drops
-  const protect=p=>dyn&&((p.yx??9)<=1||(p.age??99)<=23);
+  // (and neither are established names: top 150 in Sleeper's player ranking)
+  const protect=p=>dyn&&((p.yx??9)<=1||(p.age??99)<=23||(p.rank??9999)<=150);
   const drops=roster.filter(p=>!protect(p)).sort((a,b)=>tot(a)-tot(b)).slice(0,8);
-  const base=[...Array(nW).keys()].map(w=>lineupPts(roster,slots,w,V));
+  const W=[...Array(nW).keys()];
+  const base=W.map(w=>lineupPts(roster,slots,w,V));
+  // injury cover: the average lineup points a player adds in a week where one of your starters can't play
+  const starters=W.map(w=>{const b=bestLineupIds(roster,slots,w,V);return b;});
+  const baseOut=W.map(w=>starters[w].map(id=>lineupPts(roster,slots,w,V,id)));
+  const cover=list=>W.reduce((s,w)=>s+(starters[w].length?starters[w].reduce((a,id,i)=>a+lineupPts(list,slots,w,V,id)-baseOut[w][i],0)/starters[w].length:0),0);
   const moves=[];
   for(const fa of pool){
     let best=null;
     for(const d of drops){
       const list=roster.filter(p=>p!==d).concat(fa);
-      const gain=[...Array(nW).keys()].reduce((s,w)=>s+lineupPts(list,slots,w,V)-base[w],0);
-      const depth=tot(fa)-tot(d);
-      if(!best||gain>best.gain+0.05||(Math.abs(gain-best.gain)<=0.05&&depth>best.depth)) best={fa,d,gain,depth};
+      const gain=W.reduce((s,w)=>s+lineupPts(list,slots,w,V)-base[w],0);
+      if(!best||gain>best.gain+0.05||(Math.abs(gain-best.gain)<=0.05&&tot(d)<tot(best.d))) best={fa,d,gain,list};
     }
-    if(best) moves.push(best);
+    if(best){best.depth=best.gain<1?cover(best.list):0; moves.push(best);}
   }
   const starts=moves.filter(m=>m.gain>=1).sort((a,b)=>b.gain-a.gain).slice(0,6);
   const used=new Set(starts.map(m=>m.fa.id));
-  const depthUps=moves.filter(m=>!used.has(m.fa.id)&&m.gain<1&&m.depth>=4).sort((a,b)=>b.depth-a.depth).slice(0,4);
+  const depthUps=moves.filter(m=>!used.has(m.fa.id)&&m.gain<1&&m.depth>=1).sort((a,b)=>b.depth-a.depth).slice(0,4);
   const wkLbl=nW>1?`Weeks ${META.week}-${META.week+nW-1}`:`Week ${META.week}`;
   const ageTag=p=>dyn&&p.age?` · ${p.age}y`:'';
   const who=p=>`<span class="ppos-badge pos-${p.p}">${p.p}</span> <strong>${esc(p.n)}</strong> <span class="dim">${esc(p.t)}${ageTag(p)}${p.inj?` · ${esc(p.inj)}`:''}${isBye(p)?' · BYE':''}</span>`;
@@ -1403,13 +1418,13 @@ function renderWaiver(){
   h+=`<div class="lu-sec">Would make your lineup better</div>`;
   h+=starts.length?starts.map(m=>row(m,`<span class="good">+${f1(m.gain)}</span> lineup pts`)).join(''):'<div class="wv-none dim">No free agent projects to beat your starters over the rest of the season.</div>';
   if(depthUps.length){
-    h+=`<div class="lu-sec">Bench upgrades (depth for byes and injuries)</div>`;
-    h+=depthUps.map(m=>row(m,`+${f1(m.depth)} pts total`)).join('');
+    h+=`<div class="lu-sec">Better backups (if a starter misses a week)</div>`;
+    h+=depthUps.map(m=>row(m,`+${f1(m.depth)} cover pts`)).join('');
   }
   const top=SKILL.map(pos=>{const ps=pool.filter(p=>p.p===pos).slice(0,3);
     return ps.length?`<div class="wv-top"><span class="ppos-badge pos-${pos}">${pos}</span> ${ps.map(p=>`<span class="wv-pick" data-id="${p.id}">${esc(p.n)} <span class="dim">${perWk(p)}/wk</span></span>`).join(', ')}</div>`:'';}).join('');
   if(top) h+=`<div class="lu-sec">Best available by position</div>`+top;
-  h+=`<div class="wv-note dim">${dyn?'Dynasty: this is rest-of-season value only, not long-term value. Players 23 or younger and rookies are never suggested as drops. ':''}Taxi and IR players aren't counted. Free agent = not on any roster in this league as of the last update; some may still be on waivers. Tap a name to load him into the comparison.</div>`;
+  h+=`<div class="wv-note dim">${dyn?'Dynasty: this is rest-of-season value only, not long-term value. Rookies, players 23 or younger and top-150 names (Sleeper ranking) are never suggested as drops. ':''}Taxi and IR players aren't counted. Cover pts = extra lineup points summed over these weeks, averaged over which starter is the one missing. Free agent = not on any roster in this league as of the last update; some may still be on waivers. Tap a name to load him into the comparison.</div>`;
   $('wv-content').innerHTML=h;
   $('wv-content').querySelectorAll('[data-id]').forEach(el=>el.addEventListener('click',()=>{
     const p=BYID[el.dataset.id]; if(!p) return;
