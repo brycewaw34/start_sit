@@ -59,6 +59,8 @@ a{color:var(--gold);text-decoration:none}
 .pos-RB{background:rgba(61,214,140,.1);color:var(--pos-rb);border:1px solid rgba(61,214,140,.2)}
 .pos-WR{background:rgba(88,166,232,.1);color:var(--pos-wr);border:1px solid rgba(88,166,232,.2)}
 .pos-TE{background:rgba(251,146,60,.12);color:var(--pos-te);border:1px solid rgba(251,146,60,.25)}
+.pos-K{background:rgba(167,139,250,.12);color:#a78bfa;border:1px solid rgba(167,139,250,.25)}
+.pos-DEF{background:rgba(148,163,184,.12);color:#94a3b8;border:1px solid rgba(148,163,184,.25)}
 
 .projbox{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--b1);background:linear-gradient(180deg,rgba(240,180,41,.05),transparent)}
 .pj-lbl{font-family:'IBM Plex Mono',monospace;font-size:.49rem;letter-spacing:1.5px;color:var(--t3);text-transform:uppercase}
@@ -1019,7 +1021,7 @@ function cardHTML(n){
       ${c('Snap % L3','snp')}${c('RZ opps/G L3','rz')}
       ${c('Advanced','adv',true)}
     </div>
-    <div class="info-row" id="info${n}">Search any QB, RB, WR, or TE.</div>
+    <div class="info-row" id="info${n}">Search any QB, RB, WR, TE, K, or DEF.</div>
   </div>`;
 }
 $('compare').innerHTML=cardHTML(1)+'<div class="vs-dot">VS</div>'+cardHTML(2);
@@ -1131,6 +1133,11 @@ function fillCard(n){
   if(L&&!L.dome&&(L.wind||0)>=15) info.push(`<span class="meh">Windy: ${Math.round(L.wind)} mph forecast${L.gust?` (gusts ${Math.round(L.gust)})`:''}, passing game trimmed.</span>`);
   else if(L&&(L.rain||0)>=2) info.push('<span class="meh">Heavy rain in the forecast.</span>');
   if(!bye&&!L) info.push('<span class="meh">No game found for this team.</span>');
+  if(p.kd&&L){
+    if(p.p==='DEF'&&p.kd.oppImpl!=null) info.push(`Vegas has ${esc(p.kd.opp)} scoring about ${f1(p.kd.oppImpl)}; points-allowed tiers are weighted around that.`);
+    if(p.p==='K'&&p.kd.impl!=null) info.push(`Vegas has ${esc(p.t)} scoring about ${f1(p.kd.impl)}.`);
+    info.push('<span class="meh">K/DEF projections are Sleeper\'s, scored with your league rules (no model of our own yet).</span>');
+  }
   info.push(p.g?esc(META.statsNote||''):'No games yet this season.');
   $(`info${n}`).innerHTML=info.join(' ');
   $(`c${n}`).className='pcard '+(isOut(p)?'warn':'ready');
@@ -1271,7 +1278,7 @@ function writeUp(a,b,w,l,pw,pl,prob,forced){
 
 // ── my team: best lineup ───────────────────────────────────────────────────
 function scoringLabel(){return isLeagueSc(scoring)?(LGS.find(l=>l.key===scoring).label||'My League').toUpperCase():scoring==='ppr'?'PPR':scoring==='half'?'HALF PPR':'STD';}
-const SLOT_ELIG={QB:['QB'],RB:['RB'],WR:['WR'],TE:['TE'],FLEX:['RB','WR','TE'],REC_FLEX:['WR','TE'],WRRB_FLEX:['RB','WR'],SUPER_FLEX:['QB','RB','WR','TE']};
+const SLOT_ELIG={QB:['QB'],RB:['RB'],WR:['WR'],TE:['TE'],K:['K'],DEF:['DEF'],FLEX:['RB','WR','TE'],REC_FLEX:['WR','TE'],WRRB_FLEX:['RB','WR'],SUPER_FLEX:['QB','RB','WR','TE']};
 const SLOT_LBL={FLEX:'FLEX',REC_FLEX:'W/T',WRRB_FLEX:'W/R',SUPER_FLEX:'SF'};
 const BYID={}; PLAYERS.forEach(p=>BYID[p.id]=p);
 function bestLineup(ids,skip){
@@ -1310,7 +1317,7 @@ function renderLineup(){
   const cur=new Set(team.starters.filter(id=>BYID[id]));
   const ins=[...best].filter(id=>!cur.has(id)).map(id=>BYID[id]).sort((a,b)=>proj(b)-proj(a));
   const outs=[...cur].filter(id=>!best.has(id)).map(id=>BYID[id]).sort((a,b)=>proj(a)-proj(b));
-  const kd=(L_.positions||[]).some(s=>s==='K'||s==='DEF');
+  const kd=(L_.positions||[]).some(s=>s==='K'||s==='DEF')&&!PLAYERS.some(p=>p.p==='K'&&p.pj);
   let sw=`Projected starters: <strong style="color:var(--gold)">${f1(total)}</strong> pts${kd?' · K and DEF not projected.':'.'}`;
   if(!team.starters.length) sw+=' No lineup set in Sleeper yet.';
   else if(!ins.length) sw+=' <span class="good">Your Sleeper lineup already matches the best lineup.</span>';
@@ -1344,7 +1351,7 @@ function showLeague(){
 // Each player's value week by week: this week = our projection (0 if out or on bye), later weeks = Sleeper's
 // projection for that week. A pickup's worth = how much it raises your best lineup over the weeks left.
 const ROSW=META.rosWeeks||[];
-const SKILL=['QB','RB','WR','TE'];
+const SKILL=['QB','RB','WR','TE','K','DEF'];
 function weekVals(p,key,nW){
   const now=isOut(p)?0:(p.pj?.[key]??p.pj?.ppr??0);
   const fut=(p.ros?.[key]||p.ros?.lg||[]).slice(0,nW-1);
@@ -1383,9 +1390,11 @@ function renderWaiver(){
   const V={}, tot=p=>V[p.id].reduce((s,v)=>s+v,0);
   const val=p=>{if(!V[p.id]) V[p.id]=weekVals(p,key,nW); return V[p.id];};
   roster.forEach(val);
-  const fas=PLAYERS.filter(p=>OWNER[p.id]===undefined&&SKILL.includes(p.p)&&p.pj);
+  const used=SKILL.filter(pos=>slots.some(s=>SLOT_ELIG[s].includes(pos)));
+  const fas=PLAYERS.filter(p=>OWNER[p.id]===undefined&&used.includes(p.p)&&p.pj);
   fas.forEach(val);
-  const pool=fas.filter(p=>tot(p)>0).sort((a,b)=>tot(b)-tot(a)).slice(0,40);
+  // the best 12 free agents at each position the league starts
+  const pool=used.flatMap(pos=>fas.filter(p=>p.p===pos&&tot(p)>0).sort((a,b)=>tot(b)-tot(a)).slice(0,12));
   // dynasty: young players carry value beyond this season, so they're never suggested as drops
   // (and neither are established names: top 150 in Sleeper's player ranking)
   const protect=p=>dyn&&((p.yx??9)<=1||(p.age??99)<=23||(p.rank??9999)<=150);
@@ -1399,16 +1408,20 @@ function renderWaiver(){
   const moves=[];
   for(const fa of pool){
     let best=null;
-    for(const d of drops){
+    // K/DEF are streamed: swap for the one you have rather than carrying two
+    const cands=['K','DEF'].includes(fa.p)?roster.filter(p=>p.p===fa.p):drops;
+    for(const d of cands){
       const list=roster.filter(p=>p!==d).concat(fa);
       const gain=W.reduce((s,w)=>s+lineupPts(list,slots,w,V)-base[w],0);
       if(!best||gain>best.gain+0.05||(Math.abs(gain-best.gain)<=0.05&&tot(d)<tot(best.d))) best={fa,d,gain,list};
     }
-    if(best){best.depth=best.gain<1?cover(best.list):0; moves.push(best);}
+    if(best){best.depth=best.gain<1&&!['K','DEF'].includes(fa.p)?cover(best.list):0; moves.push(best);}
   }
-  const starts=moves.filter(m=>m.gain>=1).sort((a,b)=>b.gain-a.gain).slice(0,6);
-  const used=new Set(starts.map(m=>m.fa.id));
-  const depthUps=moves.filter(m=>!used.has(m.fa.id)&&m.gain<1&&m.depth>=1).sort((a,b)=>b.depth-a.depth).slice(0,4);
+  const KD=['K','DEF'];
+  const starts=moves.filter(m=>m.gain>=1&&!KD.includes(m.fa.p)).sort((a,b)=>b.gain-a.gain).slice(0,6);
+  const streams=KD.map(pos=>moves.filter(m=>m.fa.p===pos&&m.gain>=1).sort((a,b)=>b.gain-a.gain)[0]).filter(Boolean);
+  const inStarts=new Set(starts.map(m=>m.fa.id));
+  const depthUps=moves.filter(m=>!inStarts.has(m.fa.id)&&m.gain<1&&m.depth>=1).sort((a,b)=>b.depth-a.depth).slice(0,4);
   const wkLbl=nW>1?`Weeks ${META.week}-${META.week+nW-1}`:`Week ${META.week}`;
   const ageTag=p=>dyn&&p.age?` · ${p.age}y`:'';
   const who=p=>`<span class="ppos-badge pos-${p.p}">${p.p}</span> <strong>${esc(p.n)}</strong> <span class="dim">${esc(p.t)}${ageTag(p)}${p.inj?` · ${esc(p.inj)}`:''}${isBye(p)?' · BYE':''}</span>`;
@@ -1417,11 +1430,15 @@ function renderWaiver(){
   let h=`<div class="wv-note">${wkLbl} (through your league's last playoff week) in ${esc(L_.name)} scoring. This week uses our projection; later weeks use Sleeper's weekly projections.</div>`;
   h+=`<div class="lu-sec">Would make your lineup better</div>`;
   h+=starts.length?starts.map(m=>row(m,`<span class="good">+${f1(m.gain)}</span> lineup pts`)).join(''):'<div class="wv-none dim">No free agent projects to beat your starters over the rest of the season.</div>';
+  if(KD.some(pos=>used.includes(pos))){
+    h+=`<div class="lu-sec">Kicker / defense swaps</div>`;
+    h+=streams.length?streams.map(m=>row(m,`<span class="good">+${f1(m.gain)}</span> lineup pts`)).join(''):'<div class="wv-none dim">Your K and DEF already project as well as anyone available.</div>';
+  }
   if(depthUps.length){
     h+=`<div class="lu-sec">Better backups (if a starter misses a week)</div>`;
     h+=depthUps.map(m=>row(m,`+${f1(m.depth)} cover pts`)).join('');
   }
-  const top=SKILL.map(pos=>{const ps=pool.filter(p=>p.p===pos).slice(0,3);
+  const top=SKILL.filter(pos=>slots.some(s=>SLOT_ELIG[s].includes(pos))).map(pos=>{const ps=pool.filter(p=>p.p===pos).slice(0,3);
     return ps.length?`<div class="wv-top"><span class="ppos-badge pos-${pos}">${pos}</span> ${ps.map(p=>`<span class="wv-pick" data-id="${p.id}">${esc(p.n)} <span class="dim">${perWk(p)}/wk</span></span>`).join(', ')}</div>`:'';}).join('');
   if(top) h+=`<div class="lu-sec">Best available by position</div>`+top;
   h+=`<div class="wv-note dim">${dyn?'Dynasty: this is rest-of-season value only, not long-term value. Rookies, players 23 or younger and top-150 names (Sleeper ranking) are never suggested as drops. ':''}Taxi and IR players aren't counted. Cover pts = extra lineup points summed over these weeks, averaged over which starter is the one missing. Free agent = not on any roster in this league as of the last update; some may still be on waivers. Tap a name to load him into the comparison.</div>`;

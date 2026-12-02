@@ -104,6 +104,8 @@ def save_live_log(season, week, players, lines):
     wk = log["weeks"].setdefault(str(week), {})
     for e in players:
         ln = lines.get(e["t"]) or {}
+        if e["p"] not in ds.POSITIONS:
+            continue  # only QB/RB/WR/TE are graded
         if ln.get("state", "pre") != "pre":
             continue  # game started: keep what was frozen before kickoff
         if not e.get("pj") or (e["pj"].get("ppr") or 0) < 3:
@@ -282,6 +284,64 @@ def def_ranks(rows, weeks):
             ordered = sorted(avg.items(), key=lambda kv: kv[1], reverse=True)
             out[sc][pos] = {t: i + 1 for i, (t, _) in enumerate(ordered)}
     return out, sorted(use)
+
+
+# ── KICKERS AND DEFENSES ─────────────────────────────────────────────────────
+
+KDEF_OUT = {"Out", "IR", "PUP", "Sus", "NA", "DNR", "COV", "Doubtful"}
+
+
+def kdef_entries(db, season, week, completed, lines, byes, ros_weeks, keys, rostered):
+    """K and DEF: Sleeper's projections scored with each league's own rules (no model of our own yet)."""
+    recs = lambda w, kind: {str(r["player_id"]): (r.get("stats") or {})  # noqa: E731
+                            for r in ds.sleeper_records(season, w, kind, ds.KDEF)}
+    now = recs(week, "projections")
+    fut = {}
+    for w in ros_weeks:
+        try:
+            fut[w] = recs(w, "projections")
+        except Exception:  # noqa: BLE001
+            break
+    hist = {w: recs(w, "stats") for w in completed[-LAST_N:]}
+    out = []
+    for pid, p in db.items():
+        pos, team = p.get("position"), ds.team_code(p.get("team"))
+        if pos not in ds.KDEF or not team:
+            continue
+        s = now.get(pid) or {}
+        played = [hist[w][pid] for w in hist if pid in hist[w] and ds.num(hist[w][pid].get("gp")) > 0]
+        if not (ds.num(s.get("pts_ppr")) > 0 or played or pid in rostered):
+            continue
+        ln = lines.get(team) or {}
+        opp = ln.get("opp")
+        opp_impl = (lines.get(opp) or {}).get("impl") if opp else None
+        nm = f"{p.get('last_name') or team} DEF" if pos == "DEF" else (
+            p.get("full_name") or f"{p.get('first_name', '')} {p.get('last_name', '')}").strip()
+        inj = p.get("injury_status") or ""
+        e = {"id": pid, "n": nm, "t": team, "p": pos, "inj": inj, "rank": p.get("search_rank") if (p.get("search_rank") or 10 ** 9) < 10 ** 9 else None}
+        if played:
+            n = len(played)
+            e.update({"g": n, "wks": sorted(w for w in hist if pid in hist[w]),
+                      "ppr": round(sum(ds.num(x.get("pts_ppr")) for x in played) / n, 1)})
+            e["half"] = e["std"] = e["ppr"]
+            for k in keys:
+                e[k] = round(sum(ds.kdef_points(x, k) for x in played) / n, 1)
+        else:
+            e["g"] = 0
+        if team in byes or inj in KDEF_OUT or not s:
+            e["pj"] = {sc: 0 for sc in ("ppr", "half", "std", *keys)}
+        else:
+            pa = opp_impl if pos == "DEF" else None
+            base = round(ds.num(s.get("pts_ppr")), 1)
+            e["pj"] = {"ppr": base, "half": base, "std": base, **{k: round(ds.kdef_points(s, k, True, pa), 1) for k in keys}}
+            e["ps"] = dict(e["pj"])
+        if fut:
+            ros = {k: [round(ds.kdef_points(fut[w][pid], k, True), 1) if pid in fut[w] else 0 for w in fut] for k in keys}
+            if any(v for vals in ros.values() for v in vals):
+                e["ros"] = ros
+        e["kd"] = {"impl": ln.get("impl"), "opp": opp, "oppImpl": opp_impl}
+        out.append(e)
+    return out
 
 
 # ── MAIN ─────────────────────────────────────────────────────────────────────
@@ -486,7 +546,16 @@ def main():
         if pid in ngs:
             e["ngs"] = ngs[pid]
         players.append(e)
-    players.sort(key=lambda e: (e["t"], ds.POSITIONS.index(e["p"]), -((e.get("pj") or {}).get("ppr") or 0)))
+    if any(s in ("K", "DEF") for lg in leagues for s in lg["positions"]):
+        try:
+            rostered = {pid for lg in leagues for tm in lg["teams"] for pid in tm["players"]}
+            kd = kdef_entries(db, season, week, completed, lines, byes, ros_weeks, list(ds.LEAGUE_SCORINGS), rostered)
+            players += kd
+            print(f"  kickers and defenses: {len(kd)} listed")
+        except Exception as e:  # noqa: BLE001
+            print(f"  WARNING: kicker/defense projections unavailable ({e})")
+    allpos = ds.POSITIONS + ds.KDEF
+    players.sort(key=lambda e: (e["t"], allpos.index(e["p"]), -((e.get("pj") or {}).get("ppr") or 0)))
     try:
         n_logged = save_live_log(season, week, players, lines)
         print(f"  live log: {n_logged} pre-kickoff projections saved for week {week}")
