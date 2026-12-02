@@ -104,9 +104,13 @@ def save_live_log(season, week, players, lines):
     wk = log["weeks"].setdefault(str(week), {})
     for e in players:
         ln = lines.get(e["t"]) or {}
-        if ln.get("state", "pre") != "pre" or not e.get("pj") or (e["pj"].get("ppr") or 0) < 3:
+        if ln.get("state", "pre") != "pre":
+            continue  # game started: keep what was frozen before kickoff
+        if not e.get("pj") or (e["pj"].get("ppr") or 0) < 3:
+            wk.pop(e["id"], None)  # ruled out (or not worth a projection) before kickoff: drop any older entry
             continue
-        wk[e["id"]] = {"t": e["t"], "p": e["p"], "f": e["pj"], "s": e.get("ps"), "m": e.get("pm"), "e": e.get("pe")}
+        wk[e["id"]] = {"t": e["t"], "p": e["p"], "f": e["pj"], "s": e.get("ps"), "m": e.get("pm"), "e": e.get("pe"),
+                       "i": e.get("inj") or ""}
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(log, separators=(",", ":")))
     return len(wk)

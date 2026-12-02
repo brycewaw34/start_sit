@@ -27,6 +27,7 @@ Either tell Claude "the repo is created" and it will push the files for you, or 
 
 ## What runs and when
 - **Every day around 6am Pacific:** new stats, injury tags, Vegas lines, and projections.
+- **On-time triggers:** GitHub's scheduled runs have been landing 3 to 9 hours late, so Claude scheduled tasks kick off the update at Sun 9:07am, Sun 12:07pm and Thu/Sun/Mon 3:52pm Pacific (the GitHub schedules below are the fallback).
 - **Sunday after inactives:** around 8:45am and 12:45pm Pacific in standard time (9am and 12:30pm in daylight time). There are two runs for each window so one always lands after early and late game inactives come out.
 - **Tuesdays:** the model report (`backtest.html`) re-grades Sleeper vs our model vs actual results.
 - If Sleeper or another source is down, the run fails safely and the page keeps its last good data.
