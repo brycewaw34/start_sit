@@ -209,8 +209,13 @@ def fetch_league(league_id):
                       "starters": [str(p) for p in (r.get("starters") or [])],
                       "taxi": [str(p) for p in (r.get("taxi") or [])],
                       "reserve": [str(p) for p in (r.get("reserve") or [])]})
+    st = lg.get("settings") or {}
+    po_start = int(st.get("playoff_week_start") or 15)
+    rounds = 3 if int(st.get("playoff_teams") or 6) > 4 else 2
+    last = min(18, po_start + rounds - 1 + (1 if st.get("playoff_round_type") in (1, 2) else 0))
     return {"id": str(league_id), "name": lg.get("name"), "scoring": lg.get("scoring_settings") or {},
-            "positions": lg.get("roster_positions") or [], "teams": teams}
+            "positions": lg.get("roster_positions") or [], "teams": teams,
+            "playoff_start": po_start, "last_week": last}
 
 
 def matchup_starters(league_id, week):
