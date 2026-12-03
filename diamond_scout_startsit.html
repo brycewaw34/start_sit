@@ -166,6 +166,12 @@ a{color:var(--gold);text-decoration:none}
 .wv-none{padding:10px 16px;font-size:.7rem}
 .wv-top{padding:6px 16px;font-size:.76rem;line-height:1.7}
 .wv-pick{cursor:pointer}
+.wv-kd{width:calc(100% - 32px);margin:6px 16px 10px;border-collapse:collapse;font-size:.74rem}
+.wv-kd th{text-align:left;font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:var(--t3);font-weight:500;padding:4px 6px;border-bottom:1px solid var(--b1)}
+.wv-kd td{padding:6px;border-bottom:1px solid var(--b1);white-space:nowrap}
+.wv-tag{font-family:'IBM Plex Mono',monospace;font-size:.52rem;padding:1px 5px;border-radius:3px;margin-left:2px}
+.wv-tag.mine{color:var(--teal);border:1px solid var(--teal)}
+.wv-tag.fa{color:var(--gold);border:1px solid var(--gold)}
 .wv-pick:hover{text-decoration:underline}
 </style>
 </head>
@@ -1490,7 +1496,6 @@ function renderWaiver(){
   }
   const KD=['K','DEF'];
   const starts=moves.filter(m=>m.gain>=1&&!KD.includes(m.fa.p)).sort((a,b)=>b.gain-a.gain).slice(0,6);
-  const streams=KD.map(pos=>moves.filter(m=>m.fa.p===pos&&m.gain>=1).sort((a,b)=>b.gain-a.gain)[0]).filter(Boolean);
   const inStarts=new Set(starts.map(m=>m.fa.id));
   const depthUps=moves.filter(m=>!inStarts.has(m.fa.id)&&m.gain<1&&m.depth>=1).sort((a,b)=>b.depth-a.depth).slice(0,4);
   const wkLbl=nW>1?`Weeks ${META.week}-${META.week+nW-1}`:`Week ${META.week}`;
@@ -1501,9 +1506,21 @@ function renderWaiver(){
   let h=`<div class="wv-note">${wkLbl} (through your league's last playoff week) in ${esc(L_.name)} scoring. This week uses our projection; later weeks use Sleeper's weekly projections.</div>`;
   h+=`<div class="lu-sec">Would make your lineup better</div>`;
   h+=starts.length?starts.map(m=>row(m,`<span class="good">+${f1(m.gain)}</span> lineup pts`)).join(''):'<div class="wv-none dim">No free agent projects to beat your starters over the rest of the season.</div>';
-  if(KD.some(pos=>used.includes(pos))){
-    h+=`<div class="lu-sec">Kicker / defense swaps</div>`;
-    h+=streams.length?streams.map(m=>row(m,`<span class="good">+${f1(m.gain)}</span> lineup pts`)).join(''):'<div class="wv-none dim">Your K and DEF already project as well as anyone available.</div>';
+  const kdPos=KD.filter(pos=>used.includes(pos));
+  if(kdPos.length){
+    // best K and DEF each week among yours + free agents (never other teams' players)
+    const mineKD=team.players.map(id=>BYID[id]).filter(p=>p&&kdPos.includes(p.p));
+    const cand=mineKD.concat(fas.filter(p=>kdPos.includes(p.p)));
+    cand.forEach(val);
+    const cell=(pos,w)=>{
+      const ps=cand.filter(p=>p.p===pos).sort((a,b)=>V[b.id][w]-V[a.id][w]);
+      const best=ps[0]; if(!best||!(V[best.id][w]>0)) return '<td class="dim">—</td>';
+      const own=OWNER[best.id]===myTeam;
+      return `<td><span class="wv-pick" data-id="${best.id}">${esc(pos==='DEF'?best.t:best.n)}</span> <span class="dim">${f1(V[best.id][w])}</span> <span class="wv-tag ${own?'mine':'fa'}">${own?'YOURS':'FA'}</span></td>`;
+    };
+    h+=`<div class="lu-sec">Best ${kdPos.join(' and ')} each week (yours or free agent)</div>`;
+    h+=`<table class="wv-kd"><tr><th>Wk</th>${kdPos.map(p=>`<th>${p}</th>`).join('')}</tr>`+
+      W.map(w=>`<tr><td class="dim">${META.week+w}</td>${kdPos.map(pos=>cell(pos,w)).join('')}</tr>`).join('')+`</table>`;
   }
   if(depthUps.length){
     h+=`<div class="lu-sec">Better backups (if a starter misses a week)</div>`;
