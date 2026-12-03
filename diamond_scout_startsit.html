@@ -1202,7 +1202,9 @@ function fillCard(n){
   if(p.kd&&L){
     if(p.p==='DEF'&&p.kd.oppImpl!=null) info.push(`Vegas has ${esc(p.kd.opp)} scoring about ${f1(p.kd.oppImpl)}; points-allowed tiers are weighted around that.`);
     if(p.p==='K'&&p.kd.impl!=null) info.push(`Vegas has ${esc(p.t)} scoring about ${f1(p.kd.impl)}.`);
-    info.push('<span class="meh">K/DEF projections are Sleeper\'s, scored with your league rules (no model of our own yet).</span>');
+    if(p.p==='K'&&p.pm?.lg!=null) info.push(`<span class="meh">Kicker projection = half Sleeper (${f1(p.ps?.lg)}), half our Vegas kicker model (${f1(p.pm.lg)}). Tested on 2024-26: kickers are close to a coin flip, the best predictors only get about 56% of start/sit pairs right.</span>`);
+    else if(p.p==='DEF') info.push('<span class="meh">Tested on 2024-26: the opponent\'s Vegas implied score is the best predictor of a defense\'s week; season averages barely beat a coin flip.</span>');
+    else info.push('<span class="meh">Projection is Sleeper\'s, scored with your league rules.</span>');
   }
   info.push(p.g?esc(META.statsNote||''):'No games yet this season.');
   $(`info${n}`).innerHTML=info.join(' ');
@@ -1459,7 +1461,8 @@ function renderWaiver(){
   const used=SKILL.filter(pos=>slots.some(s=>SLOT_ELIG[s].includes(pos)));
   const fas=PLAYERS.filter(p=>OWNER[p.id]===undefined&&used.includes(p.p)&&p.pj);
   fas.forEach(val);
-  const pool=fas.filter(p=>tot(p)>0).sort((a,b)=>tot(b)-tot(a)).slice(0,40);
+  // the best 12 free agents at each position the league starts
+  const pool=used.flatMap(pos=>fas.filter(p=>p.p===pos&&tot(p)>0).sort((a,b)=>tot(b)-tot(a)).slice(0,12));
   // dynasty: young players carry value beyond this season, so they're never suggested as drops
   // (and neither are established names: top 150 in Sleeper's player ranking)
   const protect=p=>dyn&&((p.yx??9)<=1||(p.age??99)<=23||(p.rank??9999)<=150);
@@ -1473,14 +1476,18 @@ function renderWaiver(){
   const moves=[];
   for(const fa of pool){
     let best=null;
-    for(const d of drops){
+    // K/DEF are streamed: swap for the one you have rather than carrying two
+    const cands=['K','DEF'].includes(fa.p)?roster.filter(p=>p.p===fa.p):drops;
+    for(const d of cands){
       const list=roster.filter(p=>p!==d).concat(fa);
       const gain=W.reduce((s,w)=>s+lineupPts(list,slots,w,V)-base[w],0);
       if(!best||gain>best.gain+0.05||(Math.abs(gain-best.gain)<=0.05&&tot(d)<tot(best.d))) best={fa,d,gain,list};
     }
     if(best){best.depth=best.gain<1&&!['K','DEF'].includes(fa.p)?cover(best.list):0; moves.push(best);}
   }
-  const starts=moves.filter(m=>m.gain>=1).sort((a,b)=>b.gain-a.gain).slice(0,6);
+  const KD=['K','DEF'];
+  const starts=moves.filter(m=>m.gain>=1&&!KD.includes(m.fa.p)).sort((a,b)=>b.gain-a.gain).slice(0,6);
+  const streams=KD.map(pos=>moves.filter(m=>m.fa.p===pos&&m.gain>=1).sort((a,b)=>b.gain-a.gain)[0]).filter(Boolean);
   const inStarts=new Set(starts.map(m=>m.fa.id));
   const depthUps=moves.filter(m=>!inStarts.has(m.fa.id)&&m.gain<1&&m.depth>=1).sort((a,b)=>b.depth-a.depth).slice(0,4);
   const wkLbl=nW>1?`Weeks ${META.week}-${META.week+nW-1}`:`Week ${META.week}`;
@@ -1491,6 +1498,10 @@ function renderWaiver(){
   let h=`<div class="wv-note">${wkLbl} (through your league's last playoff week) in ${esc(L_.name)} scoring. This week uses our projection; later weeks use Sleeper's weekly projections.</div>`;
   h+=`<div class="lu-sec">Would make your lineup better</div>`;
   h+=starts.length?starts.map(m=>row(m,`<span class="good">+${f1(m.gain)}</span> lineup pts`)).join(''):'<div class="wv-none dim">No free agent projects to beat your starters over the rest of the season.</div>';
+  if(KD.some(pos=>used.includes(pos))){
+    h+=`<div class="lu-sec">Kicker / defense swaps</div>`;
+    h+=streams.length?streams.map(m=>row(m,`<span class="good">+${f1(m.gain)}</span> lineup pts`)).join(''):'<div class="wv-none dim">Your K and DEF already project as well as anyone available.</div>';
+  }
   if(depthUps.length){
     h+=`<div class="lu-sec">Better backups (if a starter misses a week)</div>`;
     h+=depthUps.map(m=>row(m,`+${f1(m.depth)} cover pts`)).join('');

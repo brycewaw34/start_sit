@@ -290,6 +290,39 @@ def def_ranks(rows, weeks):
 
 KDEF_OUT = {"Out", "IR", "PUP", "Sus", "NA", "DNR", "COV", "Doubtful"}
 
+# Kicker model, fit on 2016-2025 team-games in G-unit kicker scoring (0.1 per FG yard + 1 per XP).
+# Tested on 2024-2026 vs Sleeper's projections: right on 56% of within-week pairs vs 54% (won 2024 and 2025,
+# lost 2026), so the page blends it 50/50 with Sleeper. Defenses: nothing beat Sleeper + Vegas-weighted tiers.
+K_MODEL = {"const": 2.609, "impl": 0.166, "dome": 0.514, "windy": -0.054, "cold": -0.06, "fga": 0.79, "opp_fga": 0.256}
+K_BLEND = 0.5
+
+
+def team_fg_rates(season, week):
+    """Field goal attempts per game so far: by each team's kicker, and by the kickers facing each defense."""
+    rows = [r for r in ds.fetch_csv(f"{ds.NFLVERSE}stats_team/stats_team_week_{season}.csv.gz")
+            if r.get("season_type") == "REG" and int(r["week"]) < week]
+    by_team, vs_team = {}, {}
+    for r in rows:
+        t, o, a = ds.team_code(r["team"]), ds.team_code(r["opponent_team"]), ds.num(r.get("fg_att"))
+        by_team.setdefault(t, []).append(a)
+        vs_team.setdefault(o, []).append(a)
+    mean = (sum(sum(v) for v in by_team.values()) / max(1, sum(len(v) for v in by_team.values()))) or 2.0
+    shrink = lambda v: (sum(v) + 4 * mean) / (len(v) + 4)  # noqa: E731
+    return ({t: shrink(v) for t, v in by_team.items()}, {t: shrink(v) for t, v in vs_team.items()}, mean)
+
+
+def k_model(ln, team, opp, rates):
+    by_team, vs_team, mean = rates
+    if ln.get("impl") is None:
+        return None
+    dome = 1 if ln.get("dome") else 0
+    wind, temp = ln.get("wind"), ln.get("temp")
+    m = K_MODEL
+    return (m["const"] + m["impl"] * ln["impl"] + m["dome"] * dome
+            + m["windy"] * (0 if dome else max(0, (wind or 0) - 10))
+            + m["cold"] * (0 if dome or temp is None else max(0, 40 - temp))
+            + m["fga"] * by_team.get(team, mean) + m["opp_fga"] * vs_team.get(opp, mean))
+
 
 def kdef_entries(db, season, week, completed, lines, byes, ros_weeks, keys, rostered):
     """K and DEF: Sleeper's projections scored with each league's own rules (no model of our own yet)."""
@@ -303,6 +336,11 @@ def kdef_entries(db, season, week, completed, lines, byes, ros_weeks, keys, rost
         except Exception:  # noqa: BLE001
             break
     hist = {w: recs(w, "stats") for w in completed[-LAST_N:]}
+    try:
+        rates = team_fg_rates(season, week)
+    except Exception as e:  # noqa: BLE001
+        print(f"  WARNING: team kicking stats unavailable ({e}); kickers use Sleeper only")
+        rates = None
     out = []
     for pid, p in db.items():
         pos, team = p.get("position"), ds.team_code(p.get("team"))
@@ -335,6 +373,10 @@ def kdef_entries(db, season, week, completed, lines, byes, ros_weeks, keys, rost
             base = round(ds.num(s.get("pts_ppr")), 1)
             e["pj"] = {"ppr": base, "half": base, "std": base, **{k: round(ds.kdef_points(s, k, True, pa), 1) for k in keys}}
             e["ps"] = dict(e["pj"])
+            km = k_model(ln, team, opp, rates) if pos == "K" and rates and "lg" in keys else None
+            if km is not None:
+                e["pm"] = {"lg": round(km, 1)}
+                e["pj"]["lg"] = round(K_BLEND * km + (1 - K_BLEND) * e["ps"]["lg"], 1)
         if fut:
             ros = {k: [round(ds.kdef_points(fut[w][pid], k, True), 1) if pid in fut[w] else 0 for w in fut] for k in keys}
             if any(v for vals in ros.values() for v in vals):
