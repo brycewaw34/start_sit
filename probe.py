@@ -1,14 +1,18 @@
-import json, urllib.request, os
+import json, urllib.request, os, time
 os.makedirs("out", exist_ok=True)
-def get(u): return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"diamond-scout"}),timeout=60).read().decode()
-for kind in ("projections","stats"):
-    for wk in (12,13):
+def get(u):
+    for i in range(4):
+        try: return json.loads(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"diamond-scout"}),timeout=60).read().decode())
+        except Exception as e: time.sleep(2)
+    return []
+out={}
+keep=("pts_ppr","pts_allow","fgm_yds","xpm","fga","sack","int","fum_rec","def_td","ff","safe","blk_kick")
+for season,last in ((2024,18),(2025,18),(2026,13)):
+    for wk in range(1,last+1):
         for pos in ("K","DEF"):
-            d=json.loads(get(f"https://api.sleeper.app/{kind}/nfl/2026/{wk}?season_type=regular&position[]={pos}"))
-            d=[r for r in d if (r.get("stats") or {}).get("pts_ppr")]
-            d.sort(key=lambda r:-(r["stats"].get("pts_ppr") or 0))
-            json.dump(d[:12],open(f"out/{kind}_{wk}_{pos}.json","w"))
-L=json.loads(get("https://api.sleeper.app/v1/league/1389704120419495936"))
-json.dump(L["scoring_settings"],open("out/gunit_scoring.json","w"))
-P=json.loads(get("https://api.sleeper.app/v1/players/nfl"))
-json.dump({k:v for k,v in P.items() if v.get("position") in ("K","DEF") and v.get("team")},open("out/kdef_players.json","w"))
+            d=get(f"https://api.sleeper.app/projections/nfl/{season}/{wk}?season_type=regular&position[]={pos}")
+            for r in d or []:
+                s=r.get("stats") or {}
+                if not s.get("pts_ppr"): continue
+                out.setdefault(f"{season}-{wk}-{pos}",[]).append({"id":r.get("player_id"),"team":r.get("team"),**{k:s[k] for k in keep if k in s}})
+json.dump(out,open("out/kdef_proj_hist.json","w"))
