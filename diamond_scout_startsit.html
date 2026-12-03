@@ -1202,7 +1202,9 @@ function fillCard(n){
   if(p.kd&&L){
     if(p.p==='DEF'&&p.kd.oppImpl!=null) info.push(`Vegas has ${esc(p.kd.opp)} scoring about ${f1(p.kd.oppImpl)}; points-allowed tiers are weighted around that.`);
     if(p.p==='K'&&p.kd.impl!=null) info.push(`Vegas has ${esc(p.t)} scoring about ${f1(p.kd.impl)}.`);
-    info.push('<span class="meh">K/DEF projections are Sleeper\'s, scored with your league rules (no model of our own yet).</span>');
+    if(p.p==='K'&&p.pm?.lg!=null) info.push(`<span class="meh">Kicker projection = half Sleeper (${f1(p.ps?.lg)}), half our Vegas kicker model (${f1(p.pm.lg)}). Tested on 2024-26: kickers are close to a coin flip, the best predictors only get about 56% of start/sit pairs right.</span>`);
+    else if(p.p==='DEF') info.push('<span class="meh">Tested on 2024-26: the opponent\'s Vegas implied score is the best predictor of a defense\'s week; season averages barely beat a coin flip.</span>');
+    else info.push('<span class="meh">Projection is Sleeper\'s, scored with your league rules.</span>');
   }
   info.push(p.g?esc(META.statsNote||''):'No games yet this season.');
   $(`info${n}`).innerHTML=info.join(' ');
