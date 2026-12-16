@@ -106,6 +106,10 @@ th{background:var(--s2);color:var(--t3);font-weight:500}
   <div class="summary" id="summary"></div>
   <div id="games"></div>
 
+  <h2>The page's track record</h2>
+  <div class="sub">This page's own picks for a 20-person pool, saved right before each kickoff, graded once the games are final. Compare Win the week against All favorites to see whether the upset picks are paying off.</div>
+  <div style="overflow-x:auto"><table id="record"></table></div>
+
   <h2>Season so far</h2>
   <div class="sub" id="season-note"></div>
   <div style="overflow-x:auto"><table id="season"></table></div>
@@ -319,6 +323,19 @@ function render(){
     saveOverride(); render();
   }));
 
+  // the page's own saved picks, graded
+  const REC=PICK.record||[];
+  if($('record')){
+    if(!REC.length) $('record').innerHTML='<tr><td class="dim">The page saves its picks before each kickoff (since Week 15). Results show here once those games finish.</td></tr>';
+    else {
+      const tot=m=>REC.reduce((s,r)=>s+r.modes[m].right,0), N=REC.reduce((s,r)=>s+r.n,0);
+      const up=m=>{const u=REC.reduce((s,r)=>s+r.modes[m].upsets,0),h=REC.reduce((s,r)=>s+r.modes[m].upset_hits,0);return u?` · upsets ${h}/${u}`:'';};
+      $('record').innerHTML='<tr><th>Week</th><th>Win the week</th><th>Balanced</th><th>All favorites</th></tr>'+
+        REC.slice().reverse().map(r=>`<tr><td>${r.week}</td>${['week','balanced','wins'].map(m=>`<td>${r.modes[m].right}/${r.n}${r.modes[m].upsets?` <span class="dim">(${r.modes[m].upset_hits}/${r.modes[m].upsets} upsets)</span>`:''}</td>`).join('')}</tr>`).join('')+
+        `<tr><td><strong>Total</strong></td>${['week','balanced','wins'].map(m=>`<td><strong>${tot(m)}/${N}</strong><span class="dim">${up(m)}</span></td>`).join('')}</tr>`;
+    }
+  }
+
   // season
   const R=PICK.results||[];
   const tot=R.reduce((s,r)=>s+r.n,0), fw=R.reduce((s,r)=>s+r.fav_wins,0);
@@ -331,6 +348,25 @@ function recompute(){buildSim(); OPT=SIM.open.length?optimize():null; render();}
 $('n-players').addEventListener('change',e=>{nPlayers=Math.max(2,Math.min(200,+e.target.value||20));store.set('pk-n',String(nPlayers));recompute();});
 document.querySelectorAll('#goal button').forEach(b=>b.addEventListener('click',()=>{goal=b.dataset.g;store.set('pk-goal',goal);for(const k in override)delete override[k];saveOverride();recompute();}));
 recompute();
+
+// ── pick log ─────────────────────────────────────────────────────────────────
+// After each update, GitHub opens picks.html#log in a headless browser and saves these picks (pool of 20,
+// every mode) to data/pick_log_<season>.json, so the page's picks can be graded against what happened.
+if(location.hash==='#log'){
+  const keep={n:nPlayers,goal};
+  nPlayers=20; buildSim();
+  const key=g=>`${g.away}@${g.home}`, team=(g,fav)=>fav?(g.fav==='home'?g.home:g.away):(g.fav==='home'?g.away:g.home);
+  const out={week:PICK.week,season:PICK.season,updated:PICK.updated,pool:20,modes:{},games:{}};
+  for(const gl of ['wins','balanced','week']){
+    goal=gl; const o=SIM.open.length?optimize():null;
+    out.modes[gl]={win_week:o?+o.recP.toFixed(4):null,exp_wins:o?+expWins(o.rec).toFixed(2):null,
+      picks:Object.fromEntries(SIM.open.map((g,j)=>[key(g),team(g,o?o.rec[j]:true)]))};
+  }
+  SIM.open.forEach(g=>{out.games[key(g)]={fav:team(g,true),pf:+g.pf.toFixed(4),pub:+g.pub.toFixed(3),kick:g.kick,spread:g.spread};});
+  const el=document.createElement('script'); el.type='application/json'; el.id='pick-log'; el.textContent=JSON.stringify(out);
+  document.body.appendChild(el);
+  nPlayers=keep.n; goal=keep.goal;
+}
 </script>
 </body>
 </html>

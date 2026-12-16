@@ -17,6 +17,7 @@ on:
       - model.py
       - datasrc.py
       - pickem.py
+      - log_picks.py
       - picks.html
       - config.json
       - diamond_scout_startsit.html
@@ -42,6 +43,9 @@ jobs:
 
       - name: Pull latest Sleeper stats and Vegas lines
         run: python update_stats.py
+
+      - name: Save the pick'em page's picks (headless Chrome)
+        run: python log_picks.py
 
       - name: Save changes
         run: |

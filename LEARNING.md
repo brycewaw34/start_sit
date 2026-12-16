@@ -20,6 +20,7 @@ Each Tuesday a scheduled task grades the latest week, follows up on the open lea
 - Defenses: Sleeper + Vegas-weighted points-allowed tiers matched the best method tested. Opponent sack rate adds about 0.3 pts of accuracy; not added.
 - Injury tags are stored in the live log ("i") since Dec 2. Once there are 4+ weeks, test whether Questionable players should be marked down more.
 - Pick'em: refit the pool crowd model if new CBS grids are sent.
+- Pick'em: the page's picks are saved before kickoff since Week 15 (data/pick_log_2026.json, pool of 20, every mode). Grade Win the week and Balanced against All favorites each week; the upset logic only earns its keep if it wins more weeks than chalk over a full season (one season is a small sample, so mostly a next-season question).
 
 ## Log
 
