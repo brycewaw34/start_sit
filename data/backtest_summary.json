@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T17:45:51Z",
+ "generated": "2026-12-16T17:51:56Z",
  "overall": {
   "sleeper": {
    "mae": 5.54,
@@ -128,7 +128,7 @@
    },
    "model": {
     "mae": 5.75,
-    "pairs": 0.6474,
+    "pairs": 0.6473,
     "close": 0.5377,
     "n": 2161,
     "n_pairs": 54946,
@@ -188,8 +188,8 @@
    },
    "model": {
     "mae": 6.84,
-    "pairs": 0.5827,
-    "close": 0.5331,
+    "pairs": 0.5826,
+    "close": 0.5329,
     "n": 759,
     "n_pairs": 10358,
     "n_close": 5506
@@ -247,7 +247,7 @@
    "model": {
     "mae": 5.84,
     "pairs": 0.6726,
-    "close": 0.5493,
+    "close": 0.5494,
     "n": 1320,
     "n_pairs": 31711,
     "n_close": 10474
@@ -305,7 +305,7 @@
    "model": {
     "mae": 5.52,
     "pairs": 0.6568,
-    "close": 0.5428,
+    "close": 0.5427,
     "n": 1997,
     "n_pairs": 72624,
     "n_close": 28328
@@ -370,8 +370,8 @@
    },
    "blend25": {
     "mae": 4.87,
-    "pairs": 0.6346,
-    "close": 0.5486,
+    "pairs": 0.6347,
+    "close": 0.5488,
     "n": 863,
     "n_pairs": 13354,
     "n_close": 7012
@@ -452,29 +452,29 @@
    }
   },
   "espn_subset": {
-   "final": {
-    "mae": 4.91,
-    "pairs": 0.712,
-    "close": 0.5765,
-    "n": 646,
-    "n_pairs": 4980,
-    "n_close": 1929
+   "base": {
+    "mae": 5.08,
+    "pairs": 0.6975,
+    "close": 0.5756,
+    "n": 2160,
+    "n_pairs": 66967,
+    "n_close": 24771
    },
    "espn": {
-    "mae": 4.95,
-    "pairs": 0.7016,
-    "close": 0.5671,
-    "n": 646,
-    "n_pairs": 4980,
-    "n_close": 1929
+    "mae": 5.13,
+    "pairs": 0.6993,
+    "close": 0.5831,
+    "n": 2160,
+    "n_pairs": 66967,
+    "n_close": 24771
    },
    "final+espn": {
-    "mae": 4.9,
-    "pairs": 0.7155,
-    "close": 0.5858,
-    "n": 646,
-    "n_pairs": 4980,
-    "n_close": 1929
+    "mae": 5.07,
+    "pairs": 0.7015,
+    "close": 0.5861,
+    "n": 2160,
+    "n_pairs": 66967,
+    "n_close": 24771
    }
   },
   "league_scoring_final": {
