@@ -16,7 +16,7 @@ How it updates
 
 Data sources (all free)
 - Sleeper: player database, weekly stats (api.sleeper.app/stats/nfl/{season}/{week}?season_type=regular&position[]=X, includes team and opponent), weekly projections (same path with /projections/), current week (/v1/state/nfl), league settings and rosters.
-- ESPN scoreboard: Vegas lines (DraftKings), kickoff times, scores. ESPN fantasy projections are collected but only blended in once live grading shows they help.
+- ESPN scoreboard: Vegas lines (DraftKings), kickoff times, scores. ESPN fantasy projections join the blend at 1/3 weight (for players ESPN covers) once live grading shows they help; on since Week 7ish (Weeks 5-14: 71.6% of pairs vs 71.2% without, close calls 58.6% vs 57.7%). Matched to Sleeper by ESPN id, else name + team (+ position); Sleeper only has ESPN ids for ~25% of players, so before Dec 16 only ~130 players a week got ESPN, now ~300.
 - nflverse (GitHub releases): schedule with closing lines and scores, injury reports, Next Gen Stats (separation, YAC over expected, rush yards over expected).
 - Open-Meteo: weather forecasts for open-air stadiums.
 

@@ -413,6 +413,13 @@ ESPN_STAT = {"3": "pass_yd", "4": "pass_td", "20": "pass_int", "19": "pass_2pt",
              "26": "rush_2pt", "42": "rec_yd", "43": "rec_td", "44": "rec_2pt", "53": "rec", "72": "fum_lost"}
 
 
+ESPN_POS = {1: "QB", 2: "RB", 3: "WR", 4: "TE"}
+ESPN_TEAM = {1: "ATL", 2: "BUF", 3: "CHI", 4: "CIN", 5: "CLE", 6: "DAL", 7: "DEN", 8: "DET", 9: "GB", 10: "TEN",
+             11: "IND", 12: "KC", 13: "LV", 14: "LAR", 15: "MIA", 16: "MIN", 17: "NE", 18: "NO", 19: "NYG", 20: "NYJ",
+             21: "PHI", 22: "ARI", 23: "PIT", 24: "LAC", 25: "SF", 26: "SEA", 27: "TB", 28: "WAS", 29: "CAR", 30: "JAX",
+             33: "BAL", 34: "HOU"}
+
+
 def espn_projections(season, week, db):
     """ESPN's weekly projections, keyed by Sleeper id. Returns {} if ESPN won't answer."""
     if FIXTURES:
@@ -432,10 +439,28 @@ def espn_projections(season, week, db):
         with urllib.request.urlopen(req, timeout=90) as r:
             data = json.loads(r.read().decode("utf-8"))
     by_espn = {str(p.get("espn_id")): pid for pid, p in db.items() if p.get("espn_id")}
+    # Sleeper only has ESPN ids for a fraction of players, so also match on name + team (+ position)
+    by_name, by_name_pos = {}, {}
+    for pid, p in db.items():
+        pos = p.get("position")
+        if pos not in POSITIONS:
+            continue
+        nm = norm_name(p.get("full_name") or f"{p.get('first_name', '')} {p.get('last_name', '')}")
+        team = team_code(p.get("team"))
+        if team:
+            by_name.setdefault((nm, team), []).append(pid)
+        by_name_pos.setdefault((nm, pos), []).append(pid)
     out = {}
     for entry in data.get("players", []):
         pl = entry.get("player") or entry
         pid = by_espn.get(str(pl.get("id")))
+        if not pid:
+            nm = norm_name(pl.get("fullName") or "")
+            pos = ESPN_POS.get(pl.get("defaultPositionId"))
+            hits = by_name.get((nm, ESPN_TEAM.get(pl.get("proTeamId"))), [])
+            if len(hits) != 1:
+                hits = by_name_pos.get((nm, pos), [])
+            pid = hits[0] if len(hits) == 1 else None
         if not pid:
             continue
         for st in pl.get("stats") or []:
