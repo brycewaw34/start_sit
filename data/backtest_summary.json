@@ -1,61 +1,61 @@
 {
- "generated": "2026-12-09T01:05:13Z",
+ "generated": "2026-12-16T07:14:57Z",
  "overall": {
   "sleeper": {
    "mae": 5.54,
-   "pairs": 0.6719,
-   "close": 0.5613,
-   "n": 4757,
-   "n_pairs": 123017,
-   "n_close": 49254
+   "pairs": 0.673,
+   "close": 0.5626,
+   "n": 4945,
+   "n_pairs": 128047,
+   "n_close": 51320
   },
   "model": {
    "mae": 5.71,
-   "pairs": 0.6494,
-   "close": 0.5405,
-   "n": 4757,
-   "n_pairs": 123017,
-   "n_close": 49254
+   "pairs": 0.6509,
+   "close": 0.5424,
+   "n": 4945,
+   "n_pairs": 128047,
+   "n_close": 51320
   },
   "blend25": {
-   "mae": 5.48,
-   "pairs": 0.6716,
-   "close": 0.5609,
-   "n": 4757,
-   "n_pairs": 123017,
-   "n_close": 49254
+   "mae": 5.47,
+   "pairs": 0.6728,
+   "close": 0.5623,
+   "n": 4945,
+   "n_pairs": 128047,
+   "n_close": 51320
   },
   "blend50": {
    "mae": 5.48,
-   "pairs": 0.6665,
-   "close": 0.554,
-   "n": 4757,
-   "n_pairs": 123017,
-   "n_close": 49254
+   "pairs": 0.6679,
+   "close": 0.5557,
+   "n": 4945,
+   "n_pairs": 128047,
+   "n_close": 51320
   },
   "blend75": {
    "mae": 5.56,
-   "pairs": 0.6593,
-   "close": 0.5477,
-   "n": 4757,
-   "n_pairs": 123017,
-   "n_close": 49254
+   "pairs": 0.6607,
+   "close": 0.5495,
+   "n": 4945,
+   "n_pairs": 128047,
+   "n_close": 51320
   },
   "seasonavg": {
    "mae": 5.87,
-   "pairs": 0.6412,
-   "close": 0.5286,
-   "n": 4757,
-   "n_pairs": 123017,
-   "n_close": 49254
+   "pairs": 0.6423,
+   "close": 0.5295,
+   "n": 4945,
+   "n_pairs": 128047,
+   "n_close": 51320
   },
   "L3": {
-   "mae": 6.25,
-   "pairs": 0.6199,
-   "close": 0.5166,
-   "n": 4757,
-   "n_pairs": 123017,
-   "n_close": 49254
+   "mae": 6.24,
+   "pairs": 0.6203,
+   "close": 0.5169,
+   "n": 4945,
+   "n_pairs": 128047,
+   "n_close": 51320
   }
  },
  "by_season": {
@@ -120,293 +120,293 @@
   "2026": {
    "sleeper": {
     "mae": 5.46,
-    "pairs": 0.667,
-    "close": 0.5526,
-    "n": 1973,
-    "n_pairs": 49916,
-    "n_close": 19548
+    "pairs": 0.67,
+    "close": 0.5566,
+    "n": 2161,
+    "n_pairs": 54946,
+    "n_close": 21614
    },
    "model": {
-    "mae": 5.76,
-    "pairs": 0.6433,
-    "close": 0.5323,
-    "n": 1973,
-    "n_pairs": 49916,
-    "n_close": 19548
+    "mae": 5.75,
+    "pairs": 0.6474,
+    "close": 0.5377,
+    "n": 2161,
+    "n_pairs": 54946,
+    "n_close": 21614
    },
    "blend25": {
     "mae": 5.46,
-    "pairs": 0.666,
-    "close": 0.5504,
-    "n": 1973,
-    "n_pairs": 49916,
-    "n_close": 19548
+    "pairs": 0.6691,
+    "close": 0.5547,
+    "n": 2161,
+    "n_pairs": 54946,
+    "n_close": 21614
    },
    "blend50": {
-    "mae": 5.52,
-    "pairs": 0.6601,
-    "close": 0.5439,
-    "n": 1973,
-    "n_pairs": 49916,
-    "n_close": 19548
+    "mae": 5.51,
+    "pairs": 0.6639,
+    "close": 0.5489,
+    "n": 2161,
+    "n_pairs": 54946,
+    "n_close": 21614
    },
    "blend75": {
-    "mae": 5.62,
-    "pairs": 0.6532,
-    "close": 0.5388,
-    "n": 1973,
-    "n_pairs": 49916,
-    "n_close": 19548
+    "mae": 5.61,
+    "pairs": 0.6571,
+    "close": 0.544,
+    "n": 2161,
+    "n_pairs": 54946,
+    "n_close": 21614
    },
    "seasonavg": {
     "mae": 5.94,
-    "pairs": 0.6388,
-    "close": 0.5292,
-    "n": 1973,
-    "n_pairs": 49916,
-    "n_close": 19548
+    "pairs": 0.6415,
+    "close": 0.5314,
+    "n": 2161,
+    "n_pairs": 54946,
+    "n_close": 21614
    },
    "L3": {
-    "mae": 6.29,
-    "pairs": 0.6156,
-    "close": 0.5129,
-    "n": 1973,
-    "n_pairs": 49916,
-    "n_close": 19548
+    "mae": 6.28,
+    "pairs": 0.617,
+    "close": 0.5139,
+    "n": 2161,
+    "n_pairs": 54946,
+    "n_close": 21614
    }
   }
  },
  "by_pos": {
   "QB": {
    "sleeper": {
-    "mae": 6.24,
-    "pairs": 0.6054,
-    "close": 0.5496,
-    "n": 728,
-    "n_pairs": 9893,
-    "n_close": 5309
+    "mae": 6.3,
+    "pairs": 0.6043,
+    "close": 0.5501,
+    "n": 759,
+    "n_pairs": 10358,
+    "n_close": 5506
    },
    "model": {
-    "mae": 6.76,
-    "pairs": 0.5853,
-    "close": 0.5359,
-    "n": 728,
-    "n_pairs": 9893,
-    "n_close": 5309
+    "mae": 6.84,
+    "pairs": 0.5826,
+    "close": 0.5329,
+    "n": 759,
+    "n_pairs": 10358,
+    "n_close": 5506
    },
    "blend25": {
-    "mae": 6.1,
-    "pairs": 0.6043,
-    "close": 0.5494,
-    "n": 728,
-    "n_pairs": 9893,
-    "n_close": 5309
+    "mae": 6.17,
+    "pairs": 0.6021,
+    "close": 0.5479,
+    "n": 759,
+    "n_pairs": 10358,
+    "n_close": 5506
    },
    "blend50": {
-    "mae": 6.17,
-    "pairs": 0.5998,
-    "close": 0.5451,
-    "n": 728,
-    "n_pairs": 9893,
-    "n_close": 5309
+    "mae": 6.25,
+    "pairs": 0.5973,
+    "close": 0.543,
+    "n": 759,
+    "n_pairs": 10358,
+    "n_close": 5506
    },
    "blend75": {
-    "mae": 6.41,
-    "pairs": 0.5937,
-    "close": 0.5427,
-    "n": 728,
-    "n_pairs": 9893,
-    "n_close": 5309
+    "mae": 6.5,
+    "pairs": 0.591,
+    "close": 0.5398,
+    "n": 759,
+    "n_pairs": 10358,
+    "n_close": 5506
    },
    "seasonavg": {
-    "mae": 6.72,
-    "pairs": 0.5697,
-    "close": 0.5112,
-    "n": 728,
-    "n_pairs": 9893,
-    "n_close": 5309
+    "mae": 6.81,
+    "pairs": 0.5684,
+    "close": 0.5102,
+    "n": 759,
+    "n_pairs": 10358,
+    "n_close": 5506
    },
    "L3": {
-    "mae": 6.95,
-    "pairs": 0.5638,
-    "close": 0.5138,
-    "n": 728,
-    "n_pairs": 9893,
-    "n_close": 5309
+    "mae": 7.01,
+    "pairs": 0.5625,
+    "close": 0.5127,
+    "n": 759,
+    "n_pairs": 10358,
+    "n_close": 5506
    }
   },
   "RB": {
    "sleeper": {
-    "mae": 5.69,
-    "pairs": 0.6978,
-    "close": 0.5657,
-    "n": 1274,
-    "n_pairs": 30680,
-    "n_close": 10120
+    "mae": 5.68,
+    "pairs": 0.6979,
+    "close": 0.5668,
+    "n": 1320,
+    "n_pairs": 31711,
+    "n_close": 10474
    },
    "model": {
-    "mae": 5.86,
-    "pairs": 0.6727,
-    "close": 0.548,
-    "n": 1274,
-    "n_pairs": 30680,
-    "n_close": 10120
+    "mae": 5.84,
+    "pairs": 0.6726,
+    "close": 0.5493,
+    "n": 1320,
+    "n_pairs": 31711,
+    "n_close": 10474
    },
    "blend25": {
-    "mae": 5.64,
-    "pairs": 0.6984,
-    "close": 0.5679,
-    "n": 1274,
-    "n_pairs": 30680,
-    "n_close": 10120
+    "mae": 5.62,
+    "pairs": 0.698,
+    "close": 0.5677,
+    "n": 1320,
+    "n_pairs": 31711,
+    "n_close": 10474
    },
    "blend50": {
-    "mae": 5.65,
-    "pairs": 0.6922,
-    "close": 0.5586,
-    "n": 1274,
-    "n_pairs": 30680,
-    "n_close": 10120
+    "mae": 5.63,
+    "pairs": 0.6923,
+    "close": 0.5597,
+    "n": 1320,
+    "n_pairs": 31711,
+    "n_close": 10474
    },
    "blend75": {
-    "mae": 5.72,
-    "pairs": 0.6837,
-    "close": 0.5522,
-    "n": 1274,
-    "n_pairs": 30680,
-    "n_close": 10120
+    "mae": 5.7,
+    "pairs": 0.6838,
+    "close": 0.5531,
+    "n": 1320,
+    "n_pairs": 31711,
+    "n_close": 10474
    },
    "seasonavg": {
     "mae": 6.04,
-    "pairs": 0.6651,
-    "close": 0.5349,
-    "n": 1274,
-    "n_pairs": 30680,
-    "n_close": 10120
+    "pairs": 0.6649,
+    "close": 0.5355,
+    "n": 1320,
+    "n_pairs": 31711,
+    "n_close": 10474
    },
    "L3": {
-    "mae": 6.47,
-    "pairs": 0.6464,
-    "close": 0.5209,
-    "n": 1274,
-    "n_pairs": 30680,
-    "n_close": 10120
+    "mae": 6.45,
+    "pairs": 0.6455,
+    "close": 0.5204,
+    "n": 1320,
+    "n_pairs": 31711,
+    "n_close": 10474
    }
   },
   "WR": {
    "sleeper": {
-    "mae": 5.44,
-    "pairs": 0.6772,
-    "close": 0.5658,
-    "n": 1918,
-    "n_pairs": 69584,
-    "n_close": 27092
+    "mae": 5.43,
+    "pairs": 0.6793,
+    "close": 0.5676,
+    "n": 1997,
+    "n_pairs": 72624,
+    "n_close": 28328
    },
    "model": {
-    "mae": 5.53,
-    "pairs": 0.6533,
-    "close": 0.5385,
-    "n": 1918,
-    "n_pairs": 69584,
-    "n_close": 27092
+    "mae": 5.52,
+    "pairs": 0.6568,
+    "close": 0.5427,
+    "n": 1997,
+    "n_pairs": 72624,
+    "n_close": 28328
    },
    "blend25": {
-    "mae": 5.38,
-    "pairs": 0.6762,
-    "close": 0.5633,
-    "n": 1918,
-    "n_pairs": 69584,
-    "n_close": 27092
+    "mae": 5.37,
+    "pairs": 0.6788,
+    "close": 0.5665,
+    "n": 1997,
+    "n_pairs": 72624,
+    "n_close": 28328
    },
    "blend50": {
-    "mae": 5.37,
-    "pairs": 0.6708,
-    "close": 0.5554,
-    "n": 1918,
-    "n_pairs": 69584,
-    "n_close": 27092
+    "mae": 5.36,
+    "pairs": 0.6738,
+    "close": 0.5589,
+    "n": 1997,
+    "n_pairs": 72624,
+    "n_close": 28328
    },
    "blend75": {
     "mae": 5.42,
-    "pairs": 0.6634,
-    "close": 0.547,
-    "n": 1918,
-    "n_pairs": 69584,
-    "n_close": 27092
+    "pairs": 0.6666,
+    "close": 0.5511,
+    "n": 1997,
+    "n_pairs": 72624,
+    "n_close": 28328
    },
    "seasonavg": {
-    "mae": 5.72,
-    "pairs": 0.6461,
-    "close": 0.5303,
-    "n": 1918,
-    "n_pairs": 69584,
-    "n_close": 27092
+    "mae": 5.71,
+    "pairs": 0.6482,
+    "close": 0.5317,
+    "n": 1997,
+    "n_pairs": 72624,
+    "n_close": 28328
    },
    "L3": {
-    "mae": 6.1,
-    "pairs": 0.6233,
-    "close": 0.5188,
-    "n": 1918,
-    "n_pairs": 69584,
-    "n_close": 27092
+    "mae": 6.09,
+    "pairs": 0.6253,
+    "close": 0.5207,
+    "n": 1997,
+    "n_pairs": 72624,
+    "n_close": 28328
    }
   },
   "TE": {
    "sleeper": {
-    "mae": 4.96,
-    "pairs": 0.633,
-    "close": 0.5457,
-    "n": 831,
-    "n_pairs": 12860,
-    "n_close": 6733
+    "mae": 4.93,
+    "pairs": 0.6333,
+    "close": 0.5459,
+    "n": 863,
+    "n_pairs": 13354,
+    "n_close": 7012
    },
    "model": {
-    "mae": 4.96,
-    "pairs": 0.6227,
-    "close": 0.5406,
-    "n": 831,
-    "n_pairs": 12860,
-    "n_close": 6733
+    "mae": 4.93,
+    "pairs": 0.6207,
+    "close": 0.5381,
+    "n": 863,
+    "n_pairs": 13354,
+    "n_close": 7012
    },
    "blend25": {
-    "mae": 4.91,
-    "pairs": 0.6351,
-    "close": 0.5498,
-    "n": 831,
-    "n_pairs": 12860,
-    "n_close": 6733
+    "mae": 4.87,
+    "pairs": 0.6346,
+    "close": 0.5486,
+    "n": 863,
+    "n_pairs": 13354,
+    "n_close": 7012
    },
    "blend50": {
-    "mae": 4.88,
-    "pairs": 0.6334,
-    "close": 0.5488,
-    "n": 831,
-    "n_pairs": 12860,
-    "n_close": 6733
+    "mae": 4.84,
+    "pairs": 0.6328,
+    "close": 0.5469,
+    "n": 863,
+    "n_pairs": 13354,
+    "n_close": 7012
    },
    "blend75": {
-    "mae": 4.89,
-    "pairs": 0.6296,
-    "close": 0.5476,
-    "n": 831,
-    "n_pairs": 12860,
-    "n_close": 6733
+    "mae": 4.86,
+    "pairs": 0.6279,
+    "close": 0.5451,
+    "n": 863,
+    "n_pairs": 13354,
+    "n_close": 7012
    },
    "seasonavg": {
-    "mae": 5.19,
-    "pairs": 0.6128,
-    "close": 0.5258,
-    "n": 831,
-    "n_pairs": 12860,
-    "n_close": 6733
+    "mae": 5.15,
+    "pairs": 0.6137,
+    "close": 0.5267,
+    "n": 863,
+    "n_pairs": 13354,
+    "n_close": 7012
    },
    "L3": {
-    "mae": 5.66,
-    "pairs": 0.581,
-    "close": 0.5039,
-    "n": 831,
-    "n_pairs": 12860,
-    "n_close": 6733
+    "mae": 5.62,
+    "pairs": 0.5778,
+    "close": 0.4994,
+    "n": 863,
+    "n_pairs": 13354,
+    "n_close": 7012
    }
   }
  },
@@ -421,69 +421,70 @@
    10,
    11,
    12,
-   13
+   13,
+   14
   ],
-  "n": 1961,
+  "n": 2186,
   "methods": {
    "final": {
-    "mae": 5.05,
-    "pairs": 0.6953,
-    "close": 0.5652,
-    "n": 1961,
-    "n_pairs": 61378,
-    "n_close": 22594
+    "mae": 5.06,
+    "pairs": 0.6968,
+    "close": 0.5682,
+    "n": 2186,
+    "n_pairs": 68531,
+    "n_close": 25383
    },
    "sleeper": {
-    "mae": 5.08,
-    "pairs": 0.6916,
-    "close": 0.5551,
-    "n": 1961,
-    "n_pairs": 61378,
-    "n_close": 22594
+    "mae": 5.1,
+    "pairs": 0.6929,
+    "close": 0.5578,
+    "n": 2186,
+    "n_pairs": 68531,
+    "n_close": 25383
    },
    "model": {
     "mae": 5.24,
-    "pairs": 0.6845,
-    "close": 0.556,
-    "n": 1961,
-    "n_pairs": 61378,
-    "n_close": 22594
+    "pairs": 0.6871,
+    "close": 0.5608,
+    "n": 2186,
+    "n_pairs": 68531,
+    "n_close": 25383
    }
   },
   "espn_subset": {
    "final": {
-    "mae": 4.88,
-    "pairs": 0.7107,
-    "close": 0.5719,
-    "n": 581,
-    "n_pairs": 4480,
-    "n_close": 1738
+    "mae": 4.91,
+    "pairs": 0.712,
+    "close": 0.5765,
+    "n": 646,
+    "n_pairs": 4980,
+    "n_close": 1929
    },
    "espn": {
-    "mae": 4.94,
-    "pairs": 0.7007,
-    "close": 0.5616,
-    "n": 581,
-    "n_pairs": 4480,
-    "n_close": 1738
+    "mae": 4.95,
+    "pairs": 0.7016,
+    "close": 0.5671,
+    "n": 646,
+    "n_pairs": 4980,
+    "n_close": 1929
    },
    "final+espn": {
-    "mae": 4.88,
-    "pairs": 0.7125,
-    "close": 0.5771,
-    "n": 581,
-    "n_pairs": 4480,
-    "n_close": 1738
+    "mae": 4.9,
+    "pairs": 0.7155,
+    "close": 0.5858,
+    "n": 646,
+    "n_pairs": 4980,
+    "n_close": 1929
    }
   },
   "league_scoring_final": {
-   "mae": 5.35,
-   "pairs": 0.6952,
-   "close": 0.5645,
-   "n": 1961,
-   "n_pairs": 61361,
-   "n_close": 22584
+   "mae": 5.37,
+   "pairs": 0.6965,
+   "close": 0.567,
+   "n": 2186,
+   "n_pairs": 68515,
+   "n_close": 25373
   }
  },
- "espn_weight": 0.0
+ "espn_weight": 0.333
 }
