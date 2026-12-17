@@ -4,17 +4,17 @@ Step 1: current week
   Season 2026, Week 15
 Step 2: players
 Step 3: stats
-  5480 player-games this season, 7033 last season
+  5483 player-games this season, 7033 last season
 Step 4: lines, scores, injuries
   weather added; windy (15+ mph): KC, NE
   16 games, byes: none
 Step 5: projections
   rest-of-season projections: weeks 16-17
-  model weight 0.25, ESPN weight 0.333, Sleeper projections for 439, ESPN for 317
+  model weight 0.25, ESPN weight 0.333, Sleeper projections for 442, ESPN for 316
 Step 6: Next Gen Stats
   162 players matched
-  kickers and defenses: 67 listed
-  live log: 266 pre-kickoff projections saved for week 15
-  729 players listed, 564 with projections
+  kickers and defenses: 68 listed
+  live log: 252 pre-kickoff projections saved for week 15
+  732 players listed, 535 with projections
   pick'em: 16 games, 14 past weeks
 Done. Wrote diamond_scout_startsit.html for Week 15.
