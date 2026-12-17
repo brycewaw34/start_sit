@@ -12,6 +12,7 @@ Each Tuesday a scheduled task grades the latest week, follows up on the open lea
 
 ## Open leads (from the Dec 16 review of weeks 5-14)
 
+- QB fix (Dec 17): check live grading of QBs from week 15 on; the model was +2.4 under real results before the fix. Also the model still runs ~1.4 under Sleeper for QBs and ~0.5 under real results for RB/WR overall; worth a look at whether team volume or efficiency is conservative.
 - TEs projected about 0.5 pts too high (about 2 SE). Watch; a TE-only shrink if it holds through more weeks.
 - Deep players (Sleeper rank 300+) projected about 0.5 pts too high (about 2.4 SE). Watch.
 - When ESPN is 3+ pts above our final, players beat the final by about 1.5 pts (n=91). If it holds, test a higher ESPN weight (1/2) now that ESPN covers ~300 players.
@@ -25,3 +26,4 @@ Each Tuesday a scheduled task grades the latest week, follows up on the open lea
 ## Log
 
 - 2026-12-16: ESPN matching fixed (Sleeper has ESPN ids for ~25% of players; now name + team fallback, ~130 -> ~300 players a week). ESPN past projections backfilled (weeks 5-15, stored as "eb"). Re-test: Sleeper+model 69.8% of pairs, +ESPN at 1/3 70.2% (7 of 10 weeks better). ESPN stays at 1/3. Big-miss review: no systematic bias; TD surprises explain about half the miss variance.
+- 2026-12-17: QB bug fixed. Backup QBs' passing shares were measured only over games they played (e.g. a spot start), then shares were normalized across all of a team's QBs, squeezing the starter (Caleb Williams got 48% of CHI's pass attempts; model 10.6 vs Sleeper 22.1). Live 2026 (weeks 5-14): QBs beat the model by +2.4 pts on average vs -0.06 for Sleeper. Fix: when the depth chart is known (live), the first available QB on it gets the QB role and backups get none unless he's out; without a depth chart (backtest) the old hedge stays. Test on 2025 with the actual starter known: model QB pairs 58.5% -> 61.2%, MAE 6.93 -> 6.29; final blend QB pairs 59.9% -> 61.1%. Note: the Tuesday backtest can't see this fix (no depth charts), so judge it from live grading.

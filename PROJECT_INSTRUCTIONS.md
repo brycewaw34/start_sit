@@ -24,7 +24,7 @@ Data sources (all free)
 Start/sit projections
 - Final projection = 75% Sleeper + 25% our model (model.py). The blend weight comes from the Tuesday backtest.
 - Model: recency-weighted share of team targets/carries/attempts x team volume (adjusted for Vegas total and spread) x points per opportunity (expected from usage, shrunk toward the player's own results), plus light matchup, implied-points, and wind adjustments.
-- Injuries: an out teammate's share goes mostly to same-position teammates; a missing QB's role goes to the next QB on the depth chart.
+- Injuries: an out teammate's share goes mostly to same-position teammates; a missing QB's role goes to the next QB on the depth chart. The available QB first on the depth chart gets the whole QB role (fixed Dec 17: backups with a spot start used to soak up part of the starter's share, e.g. Caleb Williams projected 10.6 instead of ~21; 2025 test with the starter known: model QB pairs 58.5% -> 61.2%).
 - Backtest (2025 + 2026 so far, about 3,100 player-weeks): final projection 67.2% of start/sit pairs right, Sleeper alone 67.2%, our model alone 65.1%, last-3-games average 62.1%. Final has the smallest average miss (5.50 pts).
 - Findings: defense-vs-position matchups barely predict anything (about a 1 pt RB swing between soft and tough defenses), so they're weighted lightly. "Due for more" (usage says he should've scored 4+ more per game) predicted about +3 pts the next week; "running hot" about -5.
 - League: G-unit regular (Sleeper league 1389704120419495936), 10 teams, full PPR, 6-pt pass TD, -1 INT, yardage bonuses. Lineup: QB, RB, RB, WR, WR, FLEX, W/T flex, K, DEF. "My League" scoring is the default. config.json holds the league ID and my team owner.
