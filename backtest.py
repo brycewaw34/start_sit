@@ -91,6 +91,9 @@ def metrics(recs, method):
             "n_close": c_total}
 
 
+BASE_MODEL_W = 0.25  # model share of the Sleeper + model blend (best_blend has been 0.25 all season)
+
+
 def grade_live(season, cur_week, rows):
     """Grade the frozen pre-kickoff projections (data/live_log_<season>.json) against actual results."""
     path = HERE / "data" / f"live_log_{season}.json"
@@ -109,11 +112,15 @@ def grade_live(season, cur_week, rows):
                 continue
             rec = {"season": season, "week": wk, "pos": e["p"], "actual": a["pts_ppr"],
                    "final": e["f"].get("ppr"), "sleeper": (e.get("s") or {}).get("ppr"),
-                   "model": (e.get("m") or {}).get("ppr"), "espn": (e.get("e") or {}).get("ppr")}
+                   "model": (e.get("m") or {}).get("ppr"),
+                   # ESPN as shown on the page ("e"), or backfilled later from ESPN's saved projections ("eb")
+                   "espn": (e.get("e") or {}).get("ppr") if e.get("e") else e.get("eb")}
             if rec["final"] is None or rec["sleeper"] is None or rec["model"] is None:
                 continue
+            # Sleeper + model without ESPN (the final already includes ESPN once it's switched on)
+            rec["base"] = round((1 - BASE_MODEL_W) * rec["sleeper"] + BASE_MODEL_W * rec["model"], 2)
             if rec["espn"] is not None:
-                rec["final+espn"] = round(2 / 3 * rec["final"] + 1 / 3 * rec["espn"], 2)
+                rec["final+espn"] = round(2 / 3 * rec["base"] + 1 / 3 * rec["espn"], 2)
             if "lg" in e["f"] and "pts_lg" in a:
                 rec["actual_lg"], rec["final_lg"] = a["pts_lg"], e["f"]["lg"]
             recs.append(rec)
@@ -125,13 +132,13 @@ def grade_live(season, cur_week, rows):
         out["methods"][m] = metrics(recs, m)
     with_e = [r for r in recs if "final+espn" in r]
     if with_e:
-        out["espn_subset"] = {m: metrics(with_e, m) for m in ("final", "espn", "final+espn")}
+        out["espn_subset"] = {m: metrics(with_e, m) for m in ("base", "espn", "final+espn")}
     lg = [dict(r, actual=r["actual_lg"], final=r["final_lg"]) for r in recs if "actual_lg" in r]
     if lg:
         out["league_scoring_final"] = metrics(lg, "final")
     w_espn = 0.0
     es = out.get("espn_subset")
-    if es and len({r["week"] for r in with_e}) >= 3 and (es["final+espn"]["pairs"] or 0) > (es["final"]["pairs"] or 1) + 0.002:
+    if es and len({r["week"] for r in with_e}) >= 3 and (es["final+espn"]["pairs"] or 0) > (es["base"]["pairs"] or 1) + 0.002:
         w_espn = round(1 / 3, 3)
     return out, w_espn
 
@@ -271,7 +278,7 @@ function table(sum){
 }
 document.getElementById('overall').innerHTML=table(o);
 const LV=S.live;
-const LL={final:'Final projection (what the tool showed)',sleeper:'Sleeper',model:'Our model',espn:'ESPN','final+espn':'Final + ESPN'};
+const LL={final:'Final projection (what the tool showed)',sleeper:'Sleeper',model:'Our model',espn:'ESPN',base:'Sleeper + model, no ESPN','final+espn':'Sleeper + model + ESPN (1/3)'};
 document.getElementById('live').innerHTML=!LV?'<p class="note">Nothing graded yet. The tool saves every projection before kickoff starting this week; each Tuesday this section grades them against what actually happened.</p>':
  `<p class="note">Weeks graded: ${LV.weeks.join(', ')} · ${LV.n} player-weeks.${S.espn_weight?` ESPN has earned a spot in the blend (${Math.round(S.espn_weight*100)}%).`:' ESPN joins the blend only after 3+ graded weeks show it helps.'}${LV.league_scoring_final?` In your league's scoring: ${pct(LV.league_scoring_final.pairs)} of start/sit calls right.`:''}</p>`+
  '<div class="scroll"><table>'+'<tr><th>Method</th><th>Start/sit calls right</th><th>Close calls right</th><th>Avg miss (pts)</th><th>Player-weeks</th></tr>'+

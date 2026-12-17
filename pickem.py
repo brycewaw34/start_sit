@@ -116,7 +116,46 @@ def build(season, week, lines, byes, games, players, updated):
                         "upsets": sorted(upsets, key=lambda u: -u["line"])})
 
     return {"season": season, "week": week, "updated": updated, "sigma": SIGMA,
-            "byes": byes, "games": week_games, "results": results}
+            "byes": byes, "games": week_games, "results": results, "record": pick_record(season, week, games)}
+
+
+NFLVERSE_FIX = {"LA": "LAR"}
+
+
+def pick_record(season, week, games):
+    """How the page's saved picks (data/pick_log_<season>.json, pool of 20) did in each finished week."""
+    path = HERE / "data" / f"pick_log_{season}.json"
+    if not path.exists():
+        return []
+    log = json.loads(path.read_text())
+    fx = lambda t: NFLVERSE_FIX.get(t, t)  # noqa: E731
+    winners = {}
+    for g in games:
+        if g.get("home_score") is None or g.get("away_score") is None:
+            continue
+        hs, as_ = g["home_score"], g["away_score"]
+        winners[(g["week"], f"{fx(g['away'])}@{fx(g['home'])}")] = None if hs == as_ else fx(g["home"] if hs > as_ else g["away"])
+    out = []
+    for w in sorted(log["weeks"], key=int):
+        if int(w) >= week:
+            continue
+        rec = {"week": int(w), "n": 0, "modes": {}}
+        for mode in ("wins", "balanced", "week"):
+            right = upsets = upset_hits = 0
+            for key, g in log["weeks"][w]["games"].items():
+                win = winners.get((int(w), key))
+                pick = (g.get("picks") or {}).get(mode)
+                if win is None or not pick:
+                    continue
+                right += pick == win
+                if pick != g["fav"]:
+                    upsets += 1
+                    upset_hits += pick == win
+            rec["modes"][mode] = {"right": right, "upsets": upsets, "upset_hits": upset_hits}
+        rec["n"] = sum(1 for key in log["weeks"][w]["games"] if winners.get((int(w), key)))
+        if rec["n"]:
+            out.append(rec)
+    return out
 
 
 def write_page(season, week, lines, byes, games, players, updated):

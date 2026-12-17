@@ -341,6 +341,23 @@ class Projector:
                         for a, gval in gains.items():
                             shares[a][k] += gval
                             boost[a][o][k] += gval
+                if k in ("patt", "car"):
+                    # One QB plays. A backup's share is measured only over the games he played (often a start
+                    # when the starter was hurt), so left alone the backups soak up part of the starter's passing
+                    # volume when shares are normalized. The starter is the available QB first
+                    # on the depth chart; backups get nothing unless
+                    # the starter is out (handled above).
+                    qbs = [a for a in avail if players[a]["pos"] == "QB" and base[a]]
+                    with_depth = [a for a in qbs if players[a].get("depth")]
+                    starter = min(with_depth, key=lambda a: players[a]["depth"]) if with_depth else None
+                    # guard: if a QB missing from the depth chart has been playing more lately, trust nobody (hedge)
+                    if starter and any(not players[a].get("depth") and base[a]["presence"] * base[a]["patt"]
+                                       > base[starter]["presence"] * base[starter]["patt"] for a in qbs):
+                        starter = None
+                    if len(qbs) > 1 and starter:  # needs a depth chart (live); without one, keep the hedge
+                        for a in qbs:
+                            if a != starter:
+                                shares[a][k] = 0.0
                 total = sum(shares[a][k] for a in avail)
                 if total > 1.0:
                     for a in avail:
