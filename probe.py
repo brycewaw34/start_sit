@@ -1,3 +1,4 @@
+# rerun 2026-12-22 weekly review
 import json, urllib.request, os
 import datasrc as ds
 os.makedirs("out", exist_ok=True)
