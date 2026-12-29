@@ -1,4 +1,4 @@
-# rerun 2026-12-22 weekly review
+# rerun 2026-12-29 weekly review (injury tag test)
 import json, urllib.request, os
 import datasrc as ds
 os.makedirs("out", exist_ok=True)
@@ -14,6 +14,6 @@ for w in range(5,cur+1):
     except Exception as e:
         rows=[]; res.setdefault("err",[]).append(str(e))
     res["actual"][w]={r["pid"]:{k:r.get(k) for k in ("pts_ppr","pts_lg","snaps","off_snp","tm_off_snp","rec_tgt","rush_att","pass_att","team","opp","gp")} for r in rows}
-res["db"]={pid:{k:p.get(k) for k in ("full_name","position","team","age","years_exp","depth_chart_order","espn_id")} for pid,p in db.items() if p.get("position") in ("QB","RB","WR","TE")}
+res["db"]={pid:{k:p.get(k) for k in ("full_name","position","team","age","years_exp","depth_chart_order","espn_id","gsis_id")} for pid,p in db.items() if p.get("position") in ("QB","RB","WR","TE")}
 json.dump(res,open("out/miss_data.json","w"))
 print({w:len(v) for w,v in res["espn"].items()},{w:len(v) for w,v in res["actual"].items()})
